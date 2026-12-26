@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>JPX2 Orphan Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --border: #e2e5ea;
+      --ink: #111827;
+      --muted: #5a6475;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --info: #1d4ed8;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .nav {
+      display: flex;
+      gap: 4px;
+      background: #f1f3f5;
+      padding: 4px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .nav button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .nav button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .setup-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 4px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .full { grid-column: 1 / -1; }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="url"],
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+    }
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-row button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-amber { background: var(--accent); color: #fff; }
+    .btn-amber:hover { background: var(--accent-hover); }
+    .btn-outline { background: var(--surface); border-color: #cbd5e1; color: var(--ink); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-danger-outline { background: var(--surface); border-color: #fecaca; color: var(--danger); }
+    .photo-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 18px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .photo-box.drag { border-color: var(--accent); background: #fffbeb; }
+    .photo-preview {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto 12px;
+      object-fit: contain;
+      background: #0f172a;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+    .actions-end {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 760px) {
+      .toolbar { grid-template-columns: 1fr; }
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: #f8fafc;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .text-right { text-align: right; }
+    .st-logged { color: #b45309; font-weight: 600; }
+    .st-packed { color: #1d4ed8; font-weight: 600; }
+    .st-departed { color: #15803d; font-weight: 600; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      font-size: 14px;
+    }
+    .subtabs {
+      display: inline-flex;
+      gap: 4px;
+      background: #f1f3f5;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .subtabs button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .subtabs button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.error { background: var(--danger); }
+    .toast.show { display: block; }
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #0f172a;
+      color: #fff;
+      width: 100%;
+      max-width: 560px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .modal-light {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .modal-head {
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .modal-light .modal-head { border-bottom-color: var(--border); }
+    .modal-body { padding: 18px; }
+    .cam-box {
+      position: relative;
+      min-height: 280px;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video {
+      width: 100%;
+      max-height: 62vh;
+      display: block;
+      object-fit: cover;
+      background: #000;
+    }
+    .cam-msg {
+      padding: 28px 20px;
+      text-align: center;
+      color: #e2e8f0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .cam-msg h3 { margin: 0 0 8px; font-size: 16px; color: #fff; }
+    .cam-msg p { margin: 0 0 16px; color: #cbd5e1; }
+    .modal-foot {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid #1e293b;
+    }
+    .modal-light .modal-foot { border-top-color: var(--border); justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">JPX2 Orphan Desk</div>
+      <nav class="nav" aria-label="Primary">
+        <button id="tab-entry" class="active" onclick="switchTab('entry')">Orphan Entry</button>
+        <button id="tab-pack" onclick="switchTab('pack')">Pack Orphan</button>
+        <button id="tab-depart" onclick="switchTab('depart')">Depart Orphan</button>
+      </nav>
+      <div class="head-actions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openSettings()">API URL</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="exportCsv()">Export CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div id="setup-banner" class="setup-banner hidden">
+      <span><strong>Connect your Google Sheet:</strong> Click <strong>API URL</strong> and paste your deployed Apps Script Web App <code>/exec</code> URL.</span>
+      <button type="button" class="btn btn-amber btn-sm" onclick="openSettings()">Set API URL</button>
+    </div>
+
+    <!-- ORPHAN ENTRY -->
+    <section id="view-entry" class="card">
+      <h1>Orphan Entry</h1>
+      <p class="subtitle">Saves directly to your Google Sheet and uploads item photos to Google Drive. Live webcam works directly in Chrome on laptops and phones.</p>
+
+      <form id="entry-form" onsubmit="submitEntry(event)">
+        <div class="grid">
+          <div>
+            <label for="fc">FC</label>
+            <input id="fc" type="text" class="mono" value="JPX2" required />
+          </div>
+
+          <div>
+            <label for="tid">TID</label>
+            <input id="tid" type="text" class="mono" placeholder="Scan or enter TID" required autofocus />
+          </div>
+
+          <div>
+            <label for="category">Select Category</label>
+            <select id="category" required>
+              <option value="">Choose category</option>
+                <option value="Apparel & Footwear">Apparel & Footwear</option>
+                <option value="Electronics & Accessories">Electronics & Accessories</option>
+                <option value="Home & Kitchen">Home & Kitchen</option>
+                <option value="Beauty & Personal Care">Beauty & Personal Care</option>
+                <option value="Books & Media">Books & Media</option>
+                <option value="Toys & Baby">Toys & Baby</option>
+                <option value="Grocery & Consumables">Grocery & Consumables</option>
+                <option value="Sports & Outdoors">Sports & Outdoors</option>
+                <option value="Automotive & Tools">Automotive & Tools</option>
+                <option value="Health & Household">Health & Household</option>
+                <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="qty">Qty</label>
+            <div class="qty-row">
+              <button type="button" onclick="adjustQty(-1)" aria-label="Decrease quantity">-</button>
+              <input id="qty" type="number" class="mono" min="1" value="1" required style="text-align:center;" />
+              <button type="button" onclick="adjustQty(1)" aria-label="Increase quantity">+</button>
+            </div>
+          </div>
+
+          <div class="full">
+            <label for="item">Item</label>
+            <input id="item" type="text" placeholder="Describe item name, color, size, or SKU" required />
+          </div>
+
+          <div class="full">
+            <label>Photo</label>
+            <div id="photo-drop" class="photo-box">
+              <img id="photo-preview" class="photo-preview hidden" alt="Captured orphan item" />
+              <div class="btn-row">
+                <button type="button" class="btn btn-amber" onclick="openCamera()">Take Pic</button>
+                <button type="button" class="btn btn-outline" onclick="triggerGalleryPick()">Choose Photo</button>
+                <button type="button" id="btn-clear-photo" class="btn btn-danger-outline hidden" onclick="clearPhoto()">Remove</button>
+              </div>
+              <input id="file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFilePick(event)" />
+              <input id="gallery-input" type="file" accept="image/*" class="hidden" onchange="handleFilePick(event)" />
+              <div id="photo-hint" style="font-size:12px;color:var(--muted);margin-top:8px;">
+                Click Take Pic to open the live camera (works on laptops &amp; phones), drag &amp; drop, or press <strong>Ctrl+V</strong> to paste.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-end">
+          <button type="button" class="btn btn-outline" onclick="resetEntryForm()">Reset</button>
+          <button type="submit" id="btn-save" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PACK ORPHAN -->
+    <section id="view-pack" class="card hidden">
+      <h1>Pack Orphan</h1>
+      <p class="subtitle">Select logged items from Google Sheet and assign them to a Box / Pack ID.</p>
+
+      <div class="toolbar">
+        <div>
+          <label for="pack-search">Scan / Filter TID</label>
+          <input id="pack-search" type="text" class="mono" placeholder="Filter TID or item (Enter selects)" oninput="renderPackTable()" onkeydown="handlePackScanEnter(event)" />
+        </div>
+        <div>
+          <label for="pack-id">Box / Pack ID</label>
+          <div style="display:flex;gap:6px;">
+            <input id="pack-id" type="text" class="mono" placeholder="BOX-JPX2-001" />
+            <button type="button" class="btn btn-outline" onclick="suggestBoxId()">Auto</button>
+          </div>
+        </div>
+        <div>
+          <label for="packed-by">Packed By</label>
+          <input id="packed-by" type="text" placeholder="Operator name" />
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline" onclick="refreshSheet('pack')">Refresh Sheet</button>
+        <button type="button" id="btn-pack-submit" class="btn btn-primary" onclick="submitPack()">Pack Selected (<span id="pack-count">0</span>)</button>
+      </div>
+
+      <div id="pack-table-container"></div>
+    </section>
+
+    <!-- DEPART ORPHAN -->
+    <section id="view-depart" class="card hidden">
+      <h1>Depart Orphan</h1>
+      <p class="subtitle">Dispatch packed boxes on a manifest or view all Google Sheet records.</p>
+
+      <div class="subtabs">
+        <button id="sub-Packed" class="active" onclick="setDepartFilter('Packed')">Packed</button>
+        <button id="sub-Departed" onclick="setDepartFilter('Departed')">Departed</button>
+        <button id="sub-All" onclick="setDepartFilter('All')">All Logs</button>
+      </div>
+
+      <div id="depart-toolbar" class="toolbar">
+        <div>
+          <label for="depart-search">Filter Box / TID</label>
+          <input id="depart-search" type="text" class="mono" placeholder="Box ID or TID" oninput="renderDepartTable()" />
+        </div>
+        <div>
+          <label for="manifest-no">Manifest / Vehicle No</label>
+          <input id="manifest-no" type="text" class="mono" placeholder="MAN-2026-01" />
+        </div>
+        <div>
+          <label for="destination">Destination</label>
+          <input id="destination" type="text" value="Return Center" placeholder="Return Center / Hub" />
+        </div>
+      </div>
+
+      <div class="btn-row" style="justify-content:space-between;align-items:flex-end;">
+        <div style="flex:1;max-width:260px;">
+          <label for="departed-by">Departed By</label>
+          <input id="departed-by" type="text" placeholder="Operator name" />
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" onclick="refreshSheet('depart')">Refresh Sheet</button>
+          <button type="button" id="btn-depart-submit" class="btn btn-primary" onclick="submitDepart()">Depart Selected (<span id="depart-count">0</span>)</button>
+        </div>
+      </div>
+
+      <div id="depart-table-container"></div>
+    </section>
+  </main>
+
+  <!-- LIVE CAMERA MODAL (Native getUserMedia on GitHub Pages HTTPS) -->
+  <div id="camera-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Take photo">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="camera-modal-title">Camera</span>
+        <button type="button" class="btn btn-sm btn-outline" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="closeCamera()">Close</button>
+      </div>
+      <div class="cam-box">
+        <div id="camera-loading" class="cam-msg hidden">
+          <h3>Waiting for camera permission...</h3>
+          <p>Click <strong>Allow</strong> in the Chrome popup to open your camera.</p>
+        </div>
+        <video id="camera-video" autoplay playsinline muted class="hidden"></video>
+        <div id="camera-error" class="cam-msg hidden">
+          <h3 id="camera-error-title">Camera Unavailable</h3>
+          <p id="camera-error-msg">Allow camera permission in Chrome settings and retry, or choose a photo.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-amber" onclick="startLiveCamera()">Try Again</button>
+            <button type="button" class="btn btn-outline" style="background:#1e293b;color:#fff;border-color:#475569;" onclick="closeCamera(); triggerGalleryPick();">Choose Photo</button>
+            <a href="microsoft.windows.camera:" class="btn btn-outline" style="background:#1e293b;color:#fff;border-color:#475569;">Windows Camera</a>
+          </div>
+        </div>
+      </div>
+      <canvas id="camera-canvas" class="hidden"></canvas>
+      <div class="modal-foot">
+        <button type="button" id="btn-flip" class="btn btn-outline" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="switchCameraFacing()" disabled>Flip</button>
+        <button type="button" id="btn-shutter" class="btn btn-amber" onclick="capturePhoto()" disabled>Capture Pic</button>
+        <button type="button" class="btn btn-outline" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="closeCamera(); triggerGalleryPick();">File</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Sheet API settings">
+    <div class="modal modal-light">
+      <div class="modal-head">
+        <span>Google Sheet API Connection</span>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeSettings()">Close</button>
+      </div>
+      <div class="modal-body">
+        <label for="api-url-input">Deployed Apps Script Web App URL (ends in /exec)</label>
+        <input id="api-url-input" type="url" class="mono" placeholder="https://script.google.com/macros/s/.../exec" />
+        <p style="font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5;">
+          Database Sheet: <a href="https://docs.google.com/spreadsheets/d/1NBRmiXT_VyQHtWC4VfbF-0iOZc9qB2nbjAy63ECjPv4/edit" target="_blank" rel="noopener" style="color:var(--info);">Open Google Sheet</a><br />
+          This URL is saved in your browser so you never have to edit code after updating a deployment.
+        </p>
+        <div id="api-test-result" style="font-size:12px;margin-top:10px;font-weight:600;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="testApiConnection()">Test Connection</button>
+        <button type="button" class="btn btn-primary" onclick="saveApiUrl()">Save URL</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const EMBEDDED_API_URL = '';
+    const API_STORAGE_KEY = 'jpx2_orphan_api_url';
+
+    let currentPhotoBase64 = '';
+    let currentPhotoMime = 'image/jpeg';
+    let stream = null;
+    let facingMode = 'environment';
+    let allRows = [];
+    let departFilter = 'Packed';
+    const selectedPackIds = new Set();
+    const selectedDepartIds = new Set();
+
+    function getApiUrl() {
+      const saved = (localStorage.getItem(API_STORAGE_KEY) || '').trim();
+      return saved || EMBEDDED_API_URL;
+    }
+
+    function updateSetupBanner() {
+      const banner = document.getElementById('setup-banner');
+      banner.classList.toggle('hidden', Boolean(getApiUrl()));
+    }
+
+    function showToast(msg, isError) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast show' + (isError ? ' error' : '');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openSettings() {
+      document.getElementById('api-url-input').value = getApiUrl();
+      document.getElementById('api-test-result').textContent = '';
+      document.getElementById('settings-modal').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.remove('open');
+    }
+
+    function saveApiUrl() {
+      const val = document.getElementById('api-url-input').value.trim();
+      if (val && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/i.test(val)) {
+        document.getElementById('api-test-result').style.color = '#dc2626';
+        document.getElementById('api-test-result').textContent = 'Enter a valid Apps Script Web App URL ending in /exec';
+        return;
+      }
+      localStorage.setItem(API_STORAGE_KEY, val);
+      updateSetupBanner();
+      closeSettings();
+      showToast(val ? 'API URL saved.' : 'API URL cleared.');
+      if (val) refreshSheet('both');
+    }
+
+    async function testApiConnection() {
+      const val = document.getElementById('api-url-input').value.trim();
+      const out = document.getElementById('api-test-result');
+      if (!val) {
+        out.style.color = '#dc2626';
+        out.textContent = 'Paste your /exec URL first.';
+        return;
+      }
+      out.style.color = '#5a6475';
+      out.textContent = 'Testing connection...';
+      try {
+        const sep = val.includes('?') ? '&' : '?';
+        const res = await fetch(val + sep + 'action=ping', { redirect: 'follow' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Connection failed');
+        out.style.color = '#15803d';
+        out.textContent = 'Connected to sheet "' + json.sheetName + '" (' + json.rowCount + ' rows).';
+      } catch (err) {
+        out.style.color = '#dc2626';
+        out.textContent = 'Failed: ' + (err.message || 'Check Web App access is set to Anyone.');
+      }
+    }
+
+    async function apiPost(payload) {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        openSettings();
+        throw new Error('Set your Google Apps Script API URL first.');
+      }
+      // text/plain prevents CORS preflight OPTIONS requests rejected by Apps Script
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' from Sheet API.');
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Sheet API error.');
+      return json;
+    }
+
+    async function refreshSheet(target) {
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        if (target === 'pack') {
+          document.getElementById('pack-table-container').innerHTML = '<div class="empty">Set your Google Sheet API URL first (top right: API URL).</div>';
+        }
+        if (target === 'depart') {
+          document.getElementById('depart-table-container').innerHTML = '<div class="empty">Set your Google Sheet API URL first (top right: API URL).</div>';
+        }
+        return;
+      }
+
+      if (target === 'pack' || target === 'both') {
+        document.getElementById('pack-table-container').innerHTML = '<div class="empty">Loading from Google Sheet...</div>';
+      }
+      if (target === 'depart' || target === 'both') {
+        document.getElementById('depart-table-container').innerHTML = '<div class="empty">Loading from Google Sheet...</div>';
+      }
+
+      try {
+        const sep = apiUrl.includes('?') ? '&' : '?';
+        const res = await fetch(apiUrl + sep + 'action=list&status=All', { redirect: 'follow' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Failed to read Google Sheet.');
+        allRows = Array.isArray(json.records) ? json.records : [];
+        selectedPackIds.clear();
+        selectedDepartIds.clear();
+        updateSelectedCounts();
+        renderPackTable();
+        renderDepartTable();
+      } catch (err) {
+        const msg = '<div class="empty">' + escapeHtml(err.message || 'Could not load Google Sheet.') + '</div>';
+        document.getElementById('pack-table-container').innerHTML = msg;
+        document.getElementById('depart-table-container').innerHTML = msg;
+        showToast(err.message || 'Failed to load Sheet.', true);
+      }
+    }
+
+    function switchTab(tab) {
+      ['entry', 'pack', 'depart'].forEach((t) => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'pack') refreshSheet('pack');
+      if (tab === 'depart') refreshSheet('depart');
+    }
+
+    function adjustQty(delta) {
+      const el = document.getElementById('qty');
+      el.value = String(Math.max(1, (parseInt(el.value, 10) || 1) + delta));
+    }
+
+    function suggestBoxId() {
+      const suffix = Math.floor(100 + Math.random() * 899);
+      document.getElementById('pack-id').value = 'BOX-JPX2-' + suffix;
+    }
+
+    function setPhoto(dataUrl, mime) {
+      currentPhotoBase64 = dataUrl;
+      currentPhotoMime = mime || 'image/jpeg';
+      const img = document.getElementById('photo-preview');
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+      document.getElementById('btn-clear-photo').classList.remove('hidden');
+      document.getElementById('photo-hint').textContent = 'Photo ready to upload to Google Drive.';
+    }
+
+    function clearPhoto() {
+      currentPhotoBase64 = '';
+      const img = document.getElementById('photo-preview');
+      img.src = '';
+      img.classList.add('hidden');
+      document.getElementById('btn-clear-photo').classList.add('hidden');
+      document.getElementById('file-input').value = '';
+      document.getElementById('gallery-input').value = '';
+      document.getElementById('photo-hint').innerHTML = 'Click Take Pic to open the live camera (works on laptops &amp; phones), drag &amp; drop, or press <strong>Ctrl+V</strong> to paste.';
+    }
+
+    function triggerGalleryPick() {
+      const el = document.getElementById('gallery-input');
+      el.value = '';
+      el.click();
+    }
+
+    function compressDataUrl(dataUrl, maxDim, quality, cb) {
+      const img = new Image();
+      img.onload = function () {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        cb(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = dataUrl;
+    }
+
+    function handleFilePick(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        compressDataUrl(ev.target.result, 1280, 0.78, function (compressed) {
+          setPhoto(compressed, 'image/jpeg');
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Paste photo directly with Ctrl+V
+    document.addEventListener('paste', function (e) {
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf('image/') === 0) {
+          const blob = items[i].getAsFile();
+          if (!blob) continue;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            compressDataUrl(ev.target.result, 1280, 0.78, function (compressed) {
+              setPhoto(compressed, 'image/jpeg');
+              closeCamera();
+              showToast('Photo pasted from clipboard.');
+            });
+          };
+          reader.readAsDataURL(blob);
+          break;
+        }
+      }
+    });
+
+    // Drag & drop support
+    const dropBox = document.getElementById('photo-drop');
+    dropBox.addEventListener('dragover', function (e) { e.preventDefault(); dropBox.classList.add('drag'); });
+    dropBox.addEventListener('dragleave', function () { dropBox.classList.remove('drag'); });
+    dropBox.addEventListener('drop', function (e) {
+      e.preventDefault();
+      dropBox.classList.remove('drag');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file || file.type.indexOf('image/') !== 0) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        compressDataUrl(ev.target.result, 1280, 0.78, function (compressed) {
+          setPhoto(compressed, 'image/jpeg');
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function setCameraView(state, errTitle, errMsg) {
+      document.getElementById('camera-loading').classList.toggle('hidden', state !== 'loading');
+      document.getElementById('camera-error').classList.toggle('hidden', state !== 'error');
+      document.getElementById('camera-video').classList.toggle('hidden', state !== 'live');
+      document.getElementById('btn-shutter').disabled = state !== 'live';
+      document.getElementById('btn-flip').disabled = state !== 'live';
+      document.getElementById('camera-modal-title').textContent = state === 'live' ? 'Click Photo' : 'Camera';
+      if (state === 'error') {
+        document.getElementById('camera-error-title').textContent = errTitle || 'Camera Unavailable';
+        document.getElementById('camera-error-msg').textContent = errMsg || 'Allow camera access in Chrome and tap Try Again.';
+      }
+    }
+
+    function openCamera() {
+      document.getElementById('camera-modal').classList.add('open');
+      startLiveCamera();
+    }
+
+    async function requestStreamWithFallback() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const err = new Error('Camera requires HTTPS.');
+        err.name = 'SecurityError';
+        throw err;
+      }
+      try {
+        return await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false,
+        });
+      } catch (firstErr) {
+        if (firstErr && (firstErr.name === 'NotAllowedError' || firstErr.name === 'PermissionDeniedError')) {
+          throw firstErr;
+        }
+        return await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      }
+    }
+
+    async function startLiveCamera() {
+      stopStream();
+      setCameraView('loading');
+      try {
+        stream = await requestStreamWithFallback();
+        const video = document.getElementById('camera-video');
+        video.srcObject = stream;
+        await video.play().catch(function () {});
+        setCameraView('live');
+      } catch (err) {
+        const name = (err && err.name) || '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          setCameraView('error', 'Camera Permission Blocked', 'Click the lock/camera icon in your Chrome address bar, set Camera to Allow, and tap Try Again — or choose a photo.');
+        } else if (name === 'NotFoundError') {
+          setCameraView('error', 'No Camera Detected', 'No active webcam was found on this device. Choose a photo or open Windows Camera.');
+        } else {
+          setCameraView('error', 'Unable to Start Camera', 'Make sure this page is opened over HTTPS (GitHub Pages), or choose a photo below.');
+        }
+      }
+    }
+
+    function stopStream() {
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      const video = document.getElementById('camera-video');
+      if (video) video.srcObject = null;
+    }
+
+    function closeCamera() {
+      stopStream();
+      document.getElementById('camera-modal').classList.remove('open');
+    }
+
+    function switchCameraFacing() {
+      facingMode = facingMode === 'environment' ? 'user' : 'environment';
+      startLiveCamera();
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('camera-video');
+      if (!video.videoWidth) {
+        showToast('Camera is not ready yet.', true);
+        return;
+      }
+      const canvas = document.getElementById('camera-canvas');
+      let w = video.videoWidth;
+      let h = video.videoHeight;
+      const maxDim = 1280;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      canvas.width = w;
+      canvas.height = h;
+      canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+      setPhoto(canvas.toDataURL('image/jpeg', 0.78), 'image/jpeg');
+      closeCamera();
+    }
+
+    function resetEntryForm() {
+      document.getElementById('fc').value = 'JPX2';
+      document.getElementById('tid').value = '';
+      document.getElementById('category').value = '';
+      document.getElementById('item').value = '';
+      document.getElementById('qty').value = '1';
+      clearPhoto();
+      document.getElementById('tid').focus();
+    }
+
+    async function submitEntry(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save');
+      btn.disabled = true;
+      btn.textContent = 'Saving to Sheet...';
+      try {
+        const res = await apiPost({
+          action: 'save',
+          fc: document.getElementById('fc').value.trim().toUpperCase(),
+          tid: document.getElementById('tid').value.trim().toUpperCase(),
+          category: document.getElementById('category').value,
+          item: document.getElementById('item').value.trim(),
+          qty: Math.max(1, parseInt(document.getElementById('qty').value, 10) || 1),
+          photoBase64: currentPhotoBase64,
+          photoMimeType: currentPhotoMime,
+        });
+        showToast('Saved ' + (res.record ? res.record.recordId : 'entry') + ' to Google Sheet.');
+        resetEntryForm();
+      } catch (err) {
+        showToast(err.message || 'Failed to save entry.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Entry';
+      }
+    }
+
+    function updateSelectedCounts() {
+      document.getElementById('pack-count').textContent = String(selectedPackIds.size);
+      document.getElementById('depart-count').textContent = String(selectedDepartIds.size);
+    }
+
+    function togglePackId(id, checked) {
+      if (checked) selectedPackIds.add(id); else selectedPackIds.delete(id);
+      updateSelectedCounts();
+    }
+
+    function handlePackScanEnter(e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const q = document.getElementById('pack-search').value.trim().toLowerCase();
+      if (!q) return;
+      const match = allRows.find((r) => r.status === 'Logged' && r.tid.toLowerCase() === q);
+      if (match) {
+        selectedPackIds.add(match.recordId);
+        document.getElementById('pack-search').value = '';
+        updateSelectedCounts();
+        renderPackTable();
+        showToast('Selected ' + match.tid);
+      }
+    }
+
+    function renderPackTable() {
+      const box = document.getElementById('pack-table-container');
+      const q = document.getElementById('pack-search').value.trim().toLowerCase();
+      const rows = allRows.filter((r) => r.status === 'Logged' && (
+        !q || r.tid.toLowerCase().includes(q) || r.item.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
+      ));
+
+      if (!rows.length) {
+        box.innerHTML = '<div class="empty">No logged orphans ready to pack.</div>';
+        return;
+      }
+
+      const body = rows.map((r) => {
+        const checked = selectedPackIds.has(r.recordId) ? 'checked' : '';
+        const photo = r.photoUrl ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
+        return '<tr>' +
+          '<td><input type="checkbox" ' + checked + ' onchange="togglePackId(\'' + escapeHtml(r.recordId) + '\', this.checked)" /></td>' +
+          '<td class="mono">' + escapeHtml(r.tid) + '</td>' +
+          '<td class="mono">' + escapeHtml(r.fc) + '</td>' +
+          '<td>' + escapeHtml(r.category) + '</td>' +
+          '<td>' + escapeHtml(r.item) + '</td>' +
+          '<td class="mono text-right">' + r.qty + '</td>' +
+          '<td>' + photo + '</td>' +
+          '<td class="mono">' + escapeHtml(r.timestamp) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      box.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
+        '<th>Select</th><th>TID</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Logged</th>' +
+        '</tr></thead><tbody>' + body + '</tbody></table></div>';
+    }
+
+    async function submitPack() {
+      if (!selectedPackIds.size) { showToast('Select at least one item to pack.', true); return; }
+      const packId = document.getElementById('pack-id').value.trim().toUpperCase();
+      if (!packId) { showToast('Enter a Box / Pack ID.', true); document.getElementById('pack-id').focus(); return; }
+      const btn = document.getElementById('btn-pack-submit');
+      btn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: 'pack',
+          recordIds: Array.from(selectedPackIds),
+          packId: packId,
+          packedBy: document.getElementById('packed-by').value.trim() || 'Operator',
+        });
+        showToast('Packed ' + res.updatedCount + ' item(s) into ' + packId + '.');
+        document.getElementById('pack-id').value = '';
+        await refreshSheet('pack');
+      } catch (err) {
+        showToast(err.message || 'Pack failed.', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function setDepartFilter(filter) {
+      departFilter = filter;
+      ['Packed', 'Departed', 'All'].forEach((f) => {
+        document.getElementById('sub-' + f).classList.toggle('active', f === filter);
+      });
+      document.getElementById('btn-depart-submit').classList.toggle('hidden', filter !== 'Packed');
+      document.getElementById('manifest-no').parentElement.classList.toggle('hidden', filter !== 'Packed');
+      document.getElementById('destination').parentElement.classList.toggle('hidden', filter !== 'Packed');
+      renderDepartTable();
+    }
+
+    function toggleDepartId(id, checked) {
+      if (checked) selectedDepartIds.add(id); else selectedDepartIds.delete(id);
+      updateSelectedCounts();
+    }
+
+    function renderDepartTable() {
+      const box = document.getElementById('depart-table-container');
+      const q = document.getElementById('depart-search').value.trim().toLowerCase();
+      const rows = allRows.filter((r) => {
+        if (departFilter !== 'All' && r.status !== departFilter) return false;
+        if (!q) return true;
+        return (r.packId || '').toLowerCase().includes(q) || r.tid.toLowerCase().includes(q) || r.item.toLowerCase().includes(q) || (r.manifestNo || '').toLowerCase().includes(q);
+      });
+
+      if (!rows.length) {
+        box.innerHTML = '<div class="empty">No matching records found.</div>';
+        return;
+      }
+
+      const body = rows.map((r) => {
+        const selectCell = departFilter === 'Packed'
+          ? '<td><input type="checkbox" ' + (selectedDepartIds.has(r.recordId) ? 'checked' : '') + ' onchange="toggleDepartId(\'' + escapeHtml(r.recordId) + '\', this.checked)" /></td>'
+          : '';
+        const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
+        const info = departFilter === 'Packed' ? escapeHtml(r.packedBy || '-') : escapeHtml(r.manifestNo ? (r.manifestNo + (r.destination ? ' · ' + r.destination : '')) : '-');
+        const photo = r.photoUrl ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
+        return '<tr>' + selectCell +
+          '<td class="mono">' + escapeHtml(r.packId || '-') + '</td>' +
+          '<td class="mono">' + escapeHtml(r.tid) + '</td>' +
+          '<td>' + escapeHtml(r.item) + '</td>' +
+          '<td class="mono text-right">' + r.qty + '</td>' +
+          '<td class="' + stClass + '">' + escapeHtml(r.status) + '</td>' +
+          '<td>' + info + '</td>' +
+          '<td>' + photo + '</td>' +
+          '<td class="mono">' + escapeHtml(r.departedAt || r.packedAt || r.timestamp) + '</td>' +
+          '</tr>';
+      }).join('');
+
+      const selHead = departFilter === 'Packed' ? '<th>Select</th>' : '';
+      const infoHead = departFilter === 'Packed' ? 'Packed By' : 'Manifest / Destination';
+      box.innerHTML = '<div class="table-wrap"><table><thead><tr>' + selHead +
+        '<th>Box ID</th><th>TID</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>' + infoHead + '</th><th>Photo</th><th>Updated</th>' +
+        '</tr></thead><tbody>' + body + '</tbody></table></div>';
+    }
+
+    async function submitDepart() {
+      if (!selectedDepartIds.size) { showToast('Select at least one packed item.', true); return; }
+      const manifestNo = document.getElementById('manifest-no').value.trim().toUpperCase();
+      if (!manifestNo) { showToast('Enter a Manifest / Vehicle No.', true); document.getElementById('manifest-no').focus(); return; }
+      const btn = document.getElementById('btn-depart-submit');
+      btn.disabled = true;
+      try {
+        const res = await apiPost({
+          action: 'depart',
+          recordIds: Array.from(selectedDepartIds),
+          manifestNo: manifestNo,
+          destination: document.getElementById('destination').value.trim() || 'Return Center',
+          departedBy: document.getElementById('departed-by').value.trim() || 'Operator',
+        });
+        showToast('Departed ' + res.updatedCount + ' item(s) on ' + manifestNo + '.');
+        document.getElementById('manifest-no').value = '';
+        await refreshSheet('depart');
+      } catch (err) {
+        showToast(err.message || 'Depart failed.', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function exportCsv() {
+      if (!allRows.length) {
+        showToast('Open Pack or Depart first to load Sheet rows, or refresh.', true);
+        return;
+      }
+      const headers = ['Timestamp','Record ID','FC','TID','Category','Item','Qty','Photo URL','Status','Box / Pack ID','Packed By','Packed At','Manifest / Vehicle','Destination','Departed By','Departed At'];
+      const esc = (v) => {
+        const s = String(v == null ? '' : v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const lines = [headers.join(',')].concat(allRows.map((r) => [
+        r.timestamp, r.recordId, r.fc, r.tid, r.category, r.item, r.qty, r.photoUrl, r.status,
+        r.packId, r.packedBy, r.packedAt, r.manifestNo, r.destination, r.departedBy, r.departedAt
+      ].map(esc).join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'JPX2_orphan_logs.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Init
+    updateSetupBanner();
+  </script>
+</body>
+</html>
