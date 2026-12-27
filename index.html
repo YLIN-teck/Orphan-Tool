@@ -6,642 +6,775 @@
   <title>JPX2 Orphan Desk</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f6f7f9;
       --surface: #ffffff;
-      --surface-muted: #f8fafc;
-      --border: #e5e7eb;
+      --muted-bg: #f8fafc;
+      --border: #e2e8f0;
+      --border-soft: #f1f5f9;
       --ink: #0f172a;
+      --ink-2: #334155;
       --muted: #64748b;
-      --accent: #d97706;
-      --accent-hover: #b45309;
-      --primary: #0f172a;
-      --primary-hover: #1e293b;
+      --subtle: #94a3b8;
+      --sidebar: #0f172a;
+      --sidebar-hover: rgba(30, 41, 59, 0.72);
+      --sidebar-active: #1e293b;
+      --sidebar-line: #1e293b;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-text: #b45309;
+      --blue: #2563eb;
+      --blue-text: #1d4ed8;
+      --green: #16a34a;
+      --green-text: #15803d;
       --danger: #dc2626;
-      --ok: #15803d;
-      --info: #1d4ed8;
-      --radius: 12px;
+      --danger-text: #b91c1c;
     }
     * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
     body {
-      margin: 0;
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--ink);
       -webkit-font-smoothing: antialiased;
     }
     .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
-    /* Modern Login Screen */
-    .login-shell {
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Split-screen Login */
+    .login-split {
+      display: grid;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      background:
-        linear-gradient(to right, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-        var(--bg);
-      background-size: 36px 36px;
+      grid-template-columns: 1fr;
+      background: var(--bg);
     }
-    .login-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.18);
+    .login-brand-panel {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px;
+      color: #fff;
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 32px 32px;
     }
-    .login-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: var(--primary);
-      color: #fbbf24;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.02em;
-      margin-bottom: 16px;
+    .login-brand-top { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 8px;
+      background: var(--amber); color: #020617;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
+    .brand-icon-sm { width: 32px; height: 32px; border-radius: 8px; }
+    .brand-icon-dark { background: #0f172a; color: #fbbf24; width: 36px; height: 36px; }
+    .login-kicker { margin: 0; font-size: 12px; font-weight: 600; color: #fbbf24; }
+    .login-hero-title {
+      margin: 12px 0 0; font-size: 38px; line-height: 1.15;
+      font-weight: 700; letter-spacing: -0.025em; max-width: 520px; text-wrap: balance;
+    }
+    .login-hero-desc {
+      margin: 16px 0 0; font-size: 15px; line-height: 1.6;
+      color: #cbd5e1; max-width: 490px;
+    }
+    .login-steps {
+      list-style: none; padding: 0; margin: 40px 0 0; max-width: 500px;
+      border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b;
+    }
+    .login-steps li {
+      display: flex; align-items: baseline; gap: 16px;
+      padding: 15px 0; border-bottom: 1px solid #1e293b; font-size: 14px;
+    }
+    .login-steps li:last-child { border-bottom: 0; }
+    .login-step-num { font-size: 12px; font-weight: 600; color: #fbbf24; }
+    .login-step-sep { color: #475569; margin: 0 8px; }
+    .login-step-desc { color: #94a3b8; }
+    .login-foot-note { margin: 0; font-size: 12px; color: #64748b; }
+
+    .login-form-panel {
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 20px;
+    }
+    .login-box {
+      width: 100%; max-width: 390px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 16px; padding: 28px;
+    }
+    .login-mobile-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; }
+    .login-heading { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .login-sub { margin: 6px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .login-form { margin-top: 26px; display: flex; flex-direction: column; gap: 18px; }
+    .pw-wrap { position: relative; }
+    .pw-wrap input { padding-right: 46px; }
+    .pw-toggle {
+      position: absolute; top: 0; right: 0; bottom: 0; width: 44px;
+      border: 0; background: transparent; color: var(--subtle);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .pw-toggle:hover { color: var(--ink-2); }
     .login-err {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #b91c1c;
-      font-size: 12px;
-      font-weight: 500;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-top: 12px;
-      line-height: 1.5;
+      background: #fef2f2; border: 1px solid #fecaca; color: var(--danger-text);
+      font-size: 12px; font-weight: 500; padding: 11px 14px; border-radius: 8px; line-height: 1.5;
     }
-    /* Dark Operations Top Navigation */
-    header {
-      background: #0f172a;
-      border-bottom: 1px solid #1e293b;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+    .setup-link-bar {
+      margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); text-align: center;
     }
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+
+    @media (min-width: 1024px) {
+      .login-split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+      .login-brand-panel { display: flex; }
+      .login-form-panel { background: #fff; padding: 48px; }
+      .login-box { border: 0; border-radius: 0; padding: 0; max-width: 380px; }
+      .login-mobile-brand { display: none; }
     }
-    .brand {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: #ffffff;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+
+    /* App Shell: Dark Sidebar + White Topbar */
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      display: none; width: 256px; flex-shrink: 0; flex-direction: column;
+      background: var(--sidebar); color: #e2e8f0;
+      position: sticky; top: 0; height: 100vh;
     }
-    .brand-sub {
-      font-size: 12px;
-      color: #94a3b8;
-      font-weight: 500;
-      margin-left: 6px;
+    @media (min-width: 1024px) { .sidebar { display: flex; } }
+    .sidebar-head {
+      height: 64px; display: flex; align-items: center; gap: 12px;
+      padding: 0 20px; border-bottom: 1px solid var(--sidebar-line);
     }
-    .nav {
-      display: flex;
-      gap: 4px;
-      background: #1e293b;
-      padding: 4px;
-      border-radius: 10px;
-      overflow-x: auto;
+    .sidebar-brand {
+      font-size: 14px; font-weight: 700; color: #fff; letter-spacing: -0.01em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .nav button {
-      border: 0;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 7px;
-      cursor: pointer;
-      white-space: nowrap;
-      font-family: inherit;
-      transition: background 0.15s ease, color 0.15s ease;
+    .sidebar-nav {
+      flex: 1; overflow-y: auto; padding: 20px 12px;
+      display: flex; flex-direction: column; gap: 22px;
     }
-    .nav button:hover { color: #ffffff; }
-    .nav button.active {
-      background: #ffffff;
-      color: #0f172a;
+    .nav-group-label {
+      padding: 0 12px; margin-bottom: 8px;
+      font-size: 11px; font-weight: 600; color: #94a3b8;
     }
-    .head-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .nav-group-items { display: flex; flex-direction: column; gap: 4px; }
+    .nav-btn {
+      width: 100%; min-height: 40px; padding: 8px 12px;
+      border: 0; border-radius: 8px; background: transparent;
+      color: #cbd5e1; font-family: inherit; font-size: 13px; font-weight: 500;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; text-align: left; white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease;
     }
-    header .btn-outline {
-      background: transparent;
-      border-color: #334155;
-      color: #e2e8f0;
+    .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-btn.active { background: var(--sidebar-active); color: #fff; font-weight: 600; }
+    .nav-btn-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .nav-btn-left svg { width: 16px; height: 16px; flex-shrink: 0; color: #94a3b8; }
+    .nav-btn.active .nav-btn-left svg { color: #fbbf24; }
+    .nav-btn-text { overflow: hidden; text-overflow: ellipsis; }
+    .nav-count { font-size: 12px; color: #64748b; }
+    .nav-btn.active .nav-count { color: #fcd34d; }
+
+    .sidebar-foot { border-top: 1px solid var(--sidebar-line); padding: 16px; }
+    .user-chip { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 999px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700;
     }
-    header .btn-outline:hover {
-      background: #1e293b;
-      color: #ffffff;
+    .avatar-dark { background: #1e293b; color: #fbbf24; }
+    .avatar-admin { background: #0f172a; color: #fbbf24; }
+    .avatar-user { background: #f1f5f9; color: #334155; }
+    .user-name {
+      font-size: 14px; font-weight: 600; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    main {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 28px 20px 72px;
+    .user-role { font-size: 12px; color: #94a3b8; text-transform: capitalize; }
+    .btn-sidebar-out {
+      margin-top: 12px; width: 100%; min-height: 38px;
+      border-radius: 8px; border: 1px solid #334155; background: transparent;
+      color: #e2e8f0; font-family: inherit; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      cursor: pointer; transition: background 0.14s ease, color 0.14s ease;
     }
+    .btn-sidebar-out:hover { background: #1e293b; color: #fff; }
+
+    /* Workspace & Breadcrumb Header */
+    .workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      height: 64px; position: sticky; top: 0; z-index: 20;
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    @media (min-width: 1024px) { .topbar { padding: 0 32px; } }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; }
+    .crumb-fc { font-weight: 600; color: #94a3b8; white-space: nowrap; }
+    .crumb-sep { color: #cbd5e1; }
+    .crumb-page { font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .mobile-only { display: inline-flex; }
+    @media (min-width: 1024px) { .mobile-only { display: none !important; } }
+
+    .content {
+      width: 100%; max-width: 1280px; margin: 0 auto;
+      padding: 24px 16px 92px; flex: 1;
+    }
+    @media (min-width: 1024px) { .content { padding: 32px 32px 48px; } }
+
+    /* Typography & Page Headers */
+    .page-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end;
+      justify-content: space-between; gap: 16px; margin-bottom: 24px;
+    }
+    .page-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+    .page-desc { margin: 4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+
+    /* Cards & Dividers */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
     }
-    h1 {
-      font-size: 24px;
-      margin: 0 0 4px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+    .card-pad { padding: 24px; }
+    .card-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 16px 24px; border-bottom: 1px solid var(--border);
     }
-    h2 {
-      font-size: 14px;
-      margin: 0;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .card-head-soft { border-bottom-color: var(--border-soft); }
+    .card-title { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+    .card-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    /* Unified 4-Col KPI Strip */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
     }
-    .subtitle {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0 0 20px;
-      line-height: 1.5;
+    @media (min-width: 1024px) { .kpi-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-cell {
+      padding: 20px; text-align: left; border: 0; background: transparent;
+      font-family: inherit; display: flex; flex-direction: column; justify-content: space-between;
+      border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+      transition: background 0.14s ease;
     }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0;
-      margin-bottom: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
+    button.kpi-cell { cursor: pointer; }
+    button.kpi-cell:hover { background: #f8fafc; }
+    .kpi-cell:nth-child(2n) { border-right: 0; }
+    .kpi-cell:nth-last-child(-n+2) { border-bottom: 0; }
+    @media (min-width: 1024px) {
+      .kpi-cell { border-bottom: 0; border-right: 1px solid var(--border); }
+      .kpi-cell:nth-child(2n) { border-right: 1px solid var(--border); }
+      .kpi-cell:last-child { border-right: 0; }
     }
-    @media (max-width: 820px) {
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .kpi-val-row { margin-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .kpi-val { font-size: 30px; font-weight: 700; line-height: 1; letter-spacing: -0.025em; color: var(--ink); }
+    .kpi-val-sm { font-size: 24px; margin-top: 4px; }
+    .kpi-meta { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .kpi-arrow { width: 16px; height: 16px; color: #cbd5e1; transition: color 0.14s ease; }
+    button.kpi-cell:hover .kpi-arrow { color: var(--ink-2); }
+
+    /* Workflow Distribution Bar */
+    .dist-bar {
+      margin-top: 14px; height: 10px; width: 100%; display: flex;
+      overflow: hidden; border-radius: 999px; background: #f1f5f9;
     }
-    .kpi-card {
-      background: transparent;
-      border-right: 1px solid var(--border);
-      padding: 20px 22px;
+    .dist-seg-logged { background: #f59e0b; }
+    .dist-seg-packed { background: #2563eb; }
+    .dist-seg-departed { background: #16a34a; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 12px; color: #475569; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+    /* Grids */
+    .grid-2-lg { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 1024px) { .grid-2-lg { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .grid-entry { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+    @media (min-width: 1024px) { .grid-entry { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .grid-cat-qty { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .grid-cat-qty { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
+
+    .bar-list { margin-top: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .bar-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; margin-bottom: 6px; }
+    .bar-track { height: 8px; width: 100%; border-radius: 999px; background: #f1f5f9; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: #0f172a; }
+
+    /* Forms */
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="url"], input[type="number"], select {
+      width: 100%; min-height: 44px; padding: 10px 12px;
+      border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #fff; color: var(--ink); font-family: inherit; font-size: 14px;
+      outline: none; transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
-    .kpi-card:last-child { border-right: 0; }
-    @media (max-width: 820px) {
-      .kpi-card { border-bottom: 1px solid var(--border); }
-      .kpi-card:nth-child(even) { border-right: 0; }
-      .kpi-card:nth-last-child(-n+2) { border-bottom: 0; }
-    }
-    .kpi-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .kpi-value {
-      font-size: 30px;
-      font-weight: 700;
-      margin-top: 8px;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-    }
-    .kpi-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-    .two-col {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin-bottom: 18px;
-    }
-    @media (max-width: 820px) {
-      .two-col { grid-template-columns: 1fr; }
-    }
-    .bar-row { margin-top: 14px; }
-    .bar-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      margin-bottom: 5px;
-      gap: 8px;
-      font-weight: 500;
-    }
-    .bar-track {
-      height: 8px;
-      background: #f1f5f9;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      background: var(--primary);
-      border-radius: 999px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .full { grid-column: 1 / -1; }
-    @media (max-width: 680px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 6px;
-    }
-    input[type="text"],
-    input[type="password"],
-    input[type="url"],
-    input[type="number"],
-    select {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      color: var(--ink);
-      background: var(--surface);
-      outline: none;
-      font-family: inherit;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
+    .input-sm { min-height: 40px !important; font-size: 12px !important; padding: 8px 12px !important; }
     input:focus, select:focus {
-      border-color: #0f172a;
-      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+      border-color: #0f172a; box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
     }
-    .qty-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .search-wrap { position: relative; }
+    .search-wrap svg {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; color: #94a3b8; pointer-events: none;
     }
-    .qty-row button {
-      width: 44px;
-      height: 44px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      border-radius: 8px;
-      font-size: 18px;
-      font-weight: 600;
-      cursor: pointer;
+    .search-wrap input { padding-left: 34px !important; }
+    .qty-row { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 44px; height: 44px; flex-shrink: 0; border-radius: 8px;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: var(--ink-2);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 600; cursor: pointer;
     }
+    .qty-btn:hover { background: #f1f5f9; }
+    .qty-input { text-align: center; font-weight: 600; }
+
+    /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 42px;
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      white-space: nowrap;
-      font-family: inherit;
-      text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; padding: 8px 16px; border-radius: 8px;
+      border: 1px solid transparent; font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12px; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-amber { background: var(--accent); color: #fff; }
-    .btn-amber:hover { background: var(--accent-hover); }
-    .btn-outline { background: var(--surface); border-color: #cbd5e1; color: var(--ink); }
-    .btn-outline:hover { background: #f8fafc; }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-lg { min-height: 46px; font-size: 14px; padding: 10px 18px; }
+    .btn-sm { min-height: 36px; font-size: 12px; padding: 6px 12px; }
+    .btn-xs { min-height: 34px; font-size: 12px; padding: 5px 11px; font-weight: 500; }
+    .btn-primary { background: #0f172a; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1e293b; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-amber:hover:not(:disabled) { background: #b45309; }
+    .btn-outline { background: #fff; border-color: #cbd5e1; color: var(--ink-2); }
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; color: var(--ink); }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger-outline { background: var(--surface); border-color: #fecaca; color: var(--danger); }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-danger-outline { background: #fff; border-color: #fecaca; color: var(--danger-text); }
+    .btn-danger-outline:hover:not(:disabled) { background: #fef2f2; }
+
+    /* Photo Dropzone & Recent Feed */
     .photo-box {
-      border: 1px dashed #cbd5e1;
-      border-radius: 10px;
-      padding: 22px;
-      background: var(--surface-muted);
-      text-align: center;
+      border: 1px dashed #cbd5e1; border-radius: 10px; padding: 24px 16px;
+      background: #f8fafc; text-align: center;
     }
-    .photo-box.drag { border-color: var(--accent); background: #fffbeb; }
-    .photo-preview {
-      max-width: 100%;
-      max-height: 280px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      display: block;
-      margin: 0 auto 12px;
-      object-fit: contain;
-      background: #0f172a;
+    .photo-box.drag { border-color: #d97706; background: #fffbeb; }
+    .photo-preview-wrap {
+      border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #f8fafc;
     }
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
+    .photo-preview-stage { background: #0f172a; display: flex; justify-content: center; padding: 8px; }
+    .photo-preview { max-width: 100%; max-height: 260px; object-fit: contain; display: block; border-radius: 4px; }
+    .photo-preview-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 10px 12px; border-top: 1px solid var(--border);
     }
-    .actions-end {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+    .form-foot {
+      margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border-soft);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .toolbar {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
+    .feed-list { list-style: none; margin: 0; padding: 0; }
+    .feed-item {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 14px 20px; border-bottom: 1px solid var(--border-soft);
     }
-    @media (max-width: 760px) {
-      .toolbar { grid-template-columns: 1fr; }
+    .feed-item:last-child { border-bottom: 0; }
+    .feed-item:hover { background: #f8fafc; }
+    .feed-thumb {
+      width: 48px; height: 48px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; color: #94a3b8; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; text-decoration: none;
     }
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
+    a.feed-thumb { color: var(--blue-text); }
+    a.feed-thumb:hover { background: #eff6ff; }
+    .feed-body { min-width: 0; flex: 1; }
+    .feed-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .feed-tid { font-size: 12px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feed-item-name { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feed-meta { margin-top: 4px; font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Unified Toolbars & Segmented Tabs */
+    .toolbar-bar {
+      padding: 16px 20px; border-bottom: 1px solid var(--border); background: #f8fafc;
     }
-    table {
-      width: 100%;
-      min-width: 700px;
-      border-collapse: collapse;
-      font-size: 13px;
+    .toolbar-grid-pack { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: end; }
+    .toolbar-grid-depart { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: end; }
+    @media (min-width: 900px) {
+      .toolbar-grid-pack { grid-template-columns: 1.5fr 1.1fr 0.9fr auto; }
+      .toolbar-grid-depart { grid-template-columns: 1.2fr 0.95fr 0.95fr 0.9fr auto; }
     }
+    .toolbar-users {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--border); background: #f8fafc;
+    }
+    .seg-tabs {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(226, 232, 240, 0.78); padding: 4px; border-radius: 8px;
+    }
+    .seg-tabs button {
+      border: 0; background: transparent; color: #475569;
+      padding: 6px 13px; border-radius: 6px; font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .seg-tabs button:hover { color: var(--ink); }
+    .seg-tabs button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+
+    /* High-density Hairline Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 740px; border-collapse: collapse; font-size: 13px; }
+    .table-compact { min-width: 0; }
     th, td {
-      padding: 11px 14px;
-      text-align: left;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: middle;
+      padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border-soft); vertical-align: middle;
     }
     th {
-      background: var(--surface-muted);
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-      white-space: nowrap;
-      border-bottom: 1px solid var(--border);
+      background: #f8fafc; font-size: 12px; font-weight: 600; color: var(--muted);
+      border-bottom: 1px solid var(--border); white-space: nowrap;
     }
+    .table-compact th { background: transparent; padding: 10px 8px; }
+    .table-compact td { padding: 11px 8px; font-size: 12px; }
     tbody tr:hover { background: #f8fafc; }
+    tbody tr.row-selected { background: rgba(255, 251, 235, 0.75); }
     tr:last-child td { border-bottom: 0; }
     .text-right { text-align: right; }
     .text-center { text-align: center; }
-    .st-logged { color: #b45309; font-weight: 600; }
-    .st-packed { color: #1d4ed8; font-weight: 600; }
-    .st-departed { color: #15803d; font-weight: 600; }
-    .st-disabled { color: #94a3b8; font-weight: 600; }
-    .empty {
-      text-align: center;
-      color: var(--muted);
-      padding: 40px 16px;
-      font-size: 14px;
+    .row-click { cursor: pointer; }
+    .cell-truncate { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .st-logged { color: var(--amber-text); font-weight: 600; white-space: nowrap; }
+    .st-packed { color: var(--blue-text); font-weight: 600; white-space: nowrap; }
+    .st-departed { color: var(--green-text); font-weight: 600; white-space: nowrap; }
+    .st-disabled { color: #94a3b8; font-weight: 600; white-space: nowrap; }
+    .drive-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; font-weight: 600; color: var(--blue-text); text-decoration: none;
     }
-    .subtabs {
-      display: inline-flex;
-      gap: 4px;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 9px;
-      margin-bottom: 16px;
+    .drive-link:hover { text-decoration: underline; }
+    .empty { text-align: center; color: var(--muted); padding: 48px 20px; font-size: 13px; }
+    .empty strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 4px; }
+
+    /* Pill Toggle Switches (Users & Permissions) */
+    .switch {
+      position: relative; display: inline-flex; align-items: center;
+      width: 36px; height: 20px; border-radius: 999px; border: 0; padding: 0;
+      background: #e2e8f0; cursor: pointer; flex-shrink: 0;
+      transition: background 0.15s ease;
     }
-    .subtabs button {
-      border: 0;
-      background: transparent;
-      color: #475569;
-      padding: 7px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      font-family: inherit;
+    .switch[aria-checked="true"] { background: #0f172a; }
+    .switch:disabled { opacity: 0.48; cursor: not-allowed; }
+    .switch-thumb {
+      width: 14px; height: 14px; border-radius: 999px; background: #fff;
+      transform: translateX(3px); transition: transform 0.15s ease;
     }
-    .subtabs button.active {
-      background: #fff;
-      color: var(--ink);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    .switch[aria-checked="true"] .switch-thumb { transform: translateX(19px); }
+    .perm-list { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .perm-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-bottom: 1px solid var(--border-soft); font-size: 13px; font-weight: 500;
     }
-    .perm-box {
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 12px;
+    .perm-row:last-child { border-bottom: 0; }
+    .user-cell { display: flex; align-items: center; gap: 12px; }
+
+    /* Mobile Bottom Navigation */
+    .mobile-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+      background: #fff; border-top: 1px solid var(--border);
     }
-    .perm-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink);
-      margin: 8px 0 0;
-      cursor: pointer;
+    @media (min-width: 1024px) { .mobile-nav { display: none; } }
+    .mnav-btn {
+      min-height: 56px; border: 0; background: transparent; padding: 6px 4px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; font-family: inherit; font-size: 11px; font-weight: 600;
+      color: var(--muted); cursor: pointer; white-space: nowrap;
     }
+    .mnav-btn svg { width: 17px; height: 17px; color: #94a3b8; }
+    .mnav-btn.active { color: var(--ink); }
+    .mnav-btn.active svg { color: #d97706; }
+
+    /* Toast & Modals */
     .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      z-index: 60;
-      display: none;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
-      max-width: 90vw;
-      text-align: center;
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; z-index: 60; display: none;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.24); max-width: 90vw; text-align: center;
     }
+    @media (min-width: 1024px) { .toast { bottom: 24px; } }
     .toast.error { background: var(--danger); }
     .toast.show { display: block; }
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #0f172a;
-      color: #fff;
-      width: 100%;
-      max-width: 560px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid #334155;
+      background: #0f172a; color: #fff; width: 100%; max-width: 560px;
+      border-radius: 14px; overflow: hidden; border: 1px solid #334155;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
     }
-    .modal-light {
-      background: #ffffff;
-      color: var(--ink);
-      border-color: var(--border);
-      max-width: 460px;
-    }
+    .modal-light { background: #fff; color: var(--ink); border-color: var(--border); max-width: 460px; }
     .modal-head {
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #1e293b;
-      font-size: 14px;
-      font-weight: 700;
+      padding: 15px 20px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #1e293b; font-size: 15px; font-weight: 700;
     }
     .modal-light .modal-head { border-bottom-color: var(--border); }
     .modal-body { padding: 20px; }
     .cam-box {
-      position: relative;
-      min-height: 280px;
-      background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative; min-height: 280px; background: #000;
+      display: flex; align-items: center; justify-content: center;
     }
-    video {
-      width: 100%;
-      max-height: 62vh;
-      display: block;
-      object-fit: cover;
-      background: #000;
-    }
-    .cam-msg {
-      padding: 28px 20px;
-      text-align: center;
-      color: #e2e8f0;
-      font-size: 13px;
-      line-height: 1.5;
-    }
+    video { width: 100%; max-height: 62vh; display: block; object-fit: cover; background: #000; }
+    .cam-msg { padding: 28px 20px; text-align: center; color: #e2e8f0; font-size: 13px; line-height: 1.5; }
     .cam-msg h3 { margin: 0 0 8px; font-size: 16px; color: #fff; }
     .cam-msg p { margin: 0 0 16px; color: #cbd5e1; }
     .modal-foot {
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      border-top: 1px solid #1e293b;
+      padding: 14px 20px; display: flex; justify-content: space-between;
+      gap: 8px; border-top: 1px solid #1e293b;
     }
     .modal-light .modal-foot { border-top-color: var(--border); justify-content: flex-end; }
+    .icon-close {
+      width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent;
+      color: #94a3b8; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .icon-close:hover { background: #f1f5f9; color: var(--ink); }
+    .modal:not(.modal-light) .icon-close:hover { background: #1e293b; color: #fff; }
   </style>
 </head>
 <body>
-  <!-- LOGIN VIEW (no API URL / Sheet ID shown here once configured) -->
-  <section id="view-login" class="login-shell">
-    <div class="login-card">
-      <div class="login-badge">JP</div>
-      <h1>JPX2 Orphan Desk</h1>
-      <p class="subtitle" style="margin-bottom:20px;">Sign in with your Admin or User account to continue.</p>
-
-      <form id="login-form" onsubmit="handleLogin(event)">
-        <div style="margin-bottom:14px;">
-          <label for="login-username">Username</label>
-          <input id="login-username" type="text" autocomplete="username" placeholder="Enter username" required autofocus />
+  <!-- SPLIT-SCREEN LOGIN (zero API URL / Sheet ID shown once configured) -->
+  <section id="view-login" class="login-split">
+    <aside class="login-brand-panel">
+      <div class="login-brand-top">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
         </div>
-        <div>
-          <label for="login-password">Password</label>
-          <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter password" required />
-        </div>
-        <div id="login-error" class="login-err hidden" role="alert"></div>
-        <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%;margin-top:16px;">Sign In</button>
-      </form>
-
-      <div id="first-time-setup" class="hidden" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);text-align:center;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="openSettings()">First-time API Setup</button>
+        <span style="font-size:16px;font-weight:700;letter-spacing:-0.01em;">JPX2 Orphan Desk</span>
       </div>
-    </div>
+
+      <div style="padding:40px 0;">
+        <p class="login-kicker">Fulfillment Center Operations</p>
+        <h1 class="login-hero-title">Clean, organized orphan tracking from scan to dispatch.</h1>
+        <p class="login-hero-desc">Log stray inventory with photo evidence, pack verified items into boxes, and track every manifest departure with role-based access control.</p>
+        <ol class="login-steps">
+          <li><span class="login-step-num mono">01</span><div><strong>Orphan Entry</strong><span class="login-step-sep">&middot;</span><span class="login-step-desc">Scan TID, capture photo, log qty in seconds</span></div></li>
+          <li><span class="login-step-num mono">02</span><div><strong>Pack Orphan</strong><span class="login-step-sep">&middot;</span><span class="login-step-desc">Consolidate logged items into tracked box IDs</span></div></li>
+          <li><span class="login-step-num mono">03</span><div><strong>Depart Orphan</strong><span class="login-step-sep">&middot;</span><span class="login-step-desc">Dispatch packed boxes on vehicle manifests</span></div></li>
+        </ol>
+      </div>
+
+      <p class="login-foot-note">JPX2 Warehouse Floor Operations</p>
+    </aside>
+
+    <main class="login-form-panel">
+      <div class="login-box">
+        <div class="login-mobile-brand">
+          <div class="brand-icon brand-icon-dark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          </div>
+          <span style="font-size:16px;font-weight:700;letter-spacing:-0.01em;">JPX2 Orphan Desk</span>
+        </div>
+
+        <h2 class="login-heading">Sign in</h2>
+        <p class="login-sub">Enter your Admin or User credentials to open your workspace.</p>
+
+        <form id="login-form" class="login-form" onsubmit="handleLogin(event)">
+          <div>
+            <label for="login-username">Username</label>
+            <input id="login-username" type="text" autocomplete="username" placeholder="Enter username" required autofocus />
+          </div>
+          <div>
+            <label for="login-password">Password</label>
+            <div class="pw-wrap">
+              <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+              <button type="button" class="pw-toggle" id="btn-pw-toggle" onclick="togglePasswordVisibility()" aria-label="Show password">
+                <svg id="icon-eye-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg id="icon-eye-off" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="login-error" class="login-err hidden" role="alert"></div>
+          <button type="submit" id="btn-login" class="btn btn-primary btn-lg" style="width:100%;">
+            <span id="btn-login-label">Sign In</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+
+        <div id="first-time-setup" class="setup-link-bar hidden">
+          <button type="button" class="btn btn-outline btn-sm" onclick="openSettings()">First-time API Setup</button>
+        </div>
+      </div>
+    </main>
   </section>
 
   <!-- AUTHENTICATED APP SHELL -->
   <div id="app-shell" class="hidden">
-    <header>
-      <div class="header-inner">
-        <div class="brand">
-          JPX2 Orphan Desk
-          <span id="signed-user-label" class="brand-sub"></span>
+    <div class="shell">
+      <!-- Desktop Dark Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div class="brand-icon brand-icon-sm" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          </div>
+          <span class="sidebar-brand">JPX2 Orphan Desk</span>
         </div>
-        <nav class="nav" aria-label="Primary">
-          <button id="tab-dashboard" class="hidden" onclick="switchTab('dashboard')">Dashboard</button>
-          <button id="tab-entry" class="hidden" onclick="switchTab('entry')">Orphan Entry</button>
-          <button id="tab-pack" class="hidden" onclick="switchTab('pack')">Pack Orphan</button>
-          <button id="tab-depart" class="hidden" onclick="switchTab('depart')">Depart Orphan</button>
-          <button id="tab-users" class="hidden" onclick="switchTab('users')">Users</button>
+
+        <nav class="sidebar-nav" aria-label="Main navigation">
+          <div id="nav-group-overview" class="hidden">
+            <div class="nav-group-label">Overview</div>
+            <div class="nav-group-items">
+              <button type="button" id="tab-dashboard" class="nav-btn hidden" onclick="switchTab('dashboard')">
+                <span class="nav-btn-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                  <span class="nav-btn-text">Dashboard</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div id="nav-group-ops" class="hidden">
+            <div class="nav-group-label">Operations</div>
+            <div class="nav-group-items">
+              <button type="button" id="tab-entry" class="nav-btn hidden" onclick="switchTab('entry')">
+                <span class="nav-btn-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>
+                  <span class="nav-btn-text">Orphan Entry</span>
+                </span>
+              </button>
+              <button type="button" id="tab-pack" class="nav-btn hidden" onclick="switchTab('pack')">
+                <span class="nav-btn-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/></svg>
+                  <span class="nav-btn-text">Pack Orphan</span>
+                </span>
+                <span id="nav-count-pack" class="nav-count mono">0</span>
+              </button>
+              <button type="button" id="tab-depart" class="nav-btn hidden" onclick="switchTab('depart')">
+                <span class="nav-btn-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                  <span class="nav-btn-text">Depart Orphan</span>
+                </span>
+                <span id="nav-count-depart" class="nav-count mono">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="nav-group-admin" class="hidden">
+            <div class="nav-group-label">Administration</div>
+            <div class="nav-group-items">
+              <button type="button" id="tab-users" class="nav-btn hidden" onclick="switchTab('users')">
+                <span class="nav-btn-left">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span class="nav-btn-text">Users &amp; Permissions</span>
+                </span>
+              </button>
+            </div>
+          </div>
         </nav>
-        <div class="head-actions">
-          <button type="button" id="btn-admin-api" class="btn btn-outline btn-sm hidden" onclick="openSettings()">API URL</button>
-          <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm hidden" onclick="exportCsv()">Export CSV</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="handleLogout()">Sign Out</button>
-        </div>
-      </div>
-    </header>
 
-    <main>
-      <section id="view-no-access" class="card hidden">
-        <h1>No Menus Assigned</h1>
-        <p class="subtitle" style="margin-bottom:0;">Your account does not currently have permission for any workflow menu. Please ask your Admin to enable access.</p>
-      </section>
-
-      <!-- ADMIN DASHBOARD -->
-      <section id="view-dashboard" class="hidden">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-          <div>
-            <h1>Admin Dashboard</h1>
-            <p class="subtitle" style="margin-bottom:0;">Overview of orphan inventory, category volume, and active user accounts.</p>
+        <div class="sidebar-foot">
+          <div class="user-chip">
+            <div id="sidebar-avatar" class="avatar avatar-dark">U</div>
+            <div style="min-width:0;flex:1;">
+              <div id="signed-user-label" class="user-name">User</div>
+              <div id="signed-user-role" class="user-role">user portal</div>
+            </div>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="refreshAllAdmin()">Refresh</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('users')">Manage Users</button>
-          </div>
+          <button type="button" class="btn-sidebar-out" onclick="handleLogout()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            Sign Out
+          </button>
         </div>
-        <div id="dashboard-content"></div>
-      </section>
+      </aside>
 
-      <!-- ORPHAN ENTRY -->
-      <section id="view-entry" class="card hidden">
-        <h1>Orphan Entry</h1>
-        <p class="subtitle">Log orphan item details and attach a photo using the camera, drag &amp; drop, or Ctrl+V paste.</p>
+      <!-- Main Workspace -->
+      <div class="workspace">
+        <header class="topbar">
+          <div class="breadcrumb">
+            <span class="crumb-fc">JPX2</span>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span id="topbar-title" class="crumb-page">Dashboard</span>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="refreshActiveView()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+              Refresh
+            </button>
+            <button type="button" id="btn-admin-api" class="btn btn-outline btn-sm hidden" onclick="openSettings()">API URL</button>
+            <button type="button" id="btn-export-csv" class="btn btn-primary btn-sm hidden" onclick="exportCsv()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              Export CSV
+            </button>
+            <button type="button" class="btn btn-outline btn-sm mobile-only" onclick="handleLogout()" aria-label="Sign out" style="padding:0 10px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            </button>
+          </div>
+        </header>
 
-        <form id="entry-form" onsubmit="submitEntry(event)">
-          <div class="grid">
-            <div>
-              <label for="fc">FC</label>
-              <input id="fc" type="text" class="mono" value="JPX2" required />
+        <main class="content">
+          <section id="view-no-access" class="card card-pad hidden" style="text-align:center;padding:48px 24px;">
+            <h1 class="page-title" style="font-size:18px;">No Menus Assigned</h1>
+            <p class="page-desc">Your account does not currently have access to any workflow menu. Please ask your Admin to assign permissions.</p>
+          </section>
+
+          <!-- ADMIN DASHBOARD -->
+          <section id="view-dashboard" class="hidden">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-desc">Live workflow snapshot across logged, packed, and dispatched orphan units.</p>
+              </div>
+              <div class="page-actions">
+                <button type="button" class="btn btn-outline" onclick="switchTab('users')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  Manage Users
+                </button>
+                <button type="button" class="btn btn-primary" onclick="switchTab('entry')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>
+                  New Entry
+                </button>
+              </div>
+            </div>
+            <div id="dashboard-content" class="stack"></div>
+          </section>
+
+          <!-- ORPHAN ENTRY (12-COL FORM + RECENT FEED) -->
+          <section id="view-entry" class="hidden">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Orphan Entry</h1>
+                <p class="page-desc">Scan the TID, add item details, and capture a photo in seconds.</p>
+              </div>
             </div>
 
-            <div>
-              <label for="tid">TID</label>
-              <input id="tid" type="text" class="mono" placeholder="Scan or enter TID" required />
-            </div>
+            <div class="grid-entry">
+              <div class="card card-pad">
+                <div style="border-bottom:1px solid var(--border-soft);padding-bottom:16px;margin-bottom:20px;">
+                  <h2 class="card-title">Item Details</h2>
+                  <p class="card-sub">All required fields must be completed before saving.</p>
+                </div>
 
-            <div>
-              <label for="category">Select Category</label>
-              <select id="category" required>
-                <option value="">Choose category</option>
+                <form id="entry-form" onsubmit="submitEntry(event)">
+                  <div class="stack" style="gap:18px;">
+                    <div class="grid-2">
+                      <div>
+                        <label for="fc">FC</label>
+                        <input id="fc" type="text" class="mono" value="JPX2" required />
+                      </div>
+                      <div>
+                        <label for="tid">TID</label>
+                        <input id="tid" type="text" class="mono" placeholder="Scan or type TID" required />
+                      </div>
+                    </div>
+
+                    <div class="grid-cat-qty">
+                      <div>
+                        <label for="category">Select Category</label>
+                        <select id="category" required>
+                          <option value="">Choose category...</option>
                 <option value="Apparel & Footwear">Apparel & Footwear</option>
                 <option value="Electronics & Accessories">Electronics & Accessories</option>
                 <option value="Home & Kitchen">Home & Kitchen</option>
@@ -653,138 +786,218 @@
                 <option value="Automotive & Tools">Automotive & Tools</option>
                 <option value="Health & Household">Health & Household</option>
                 <option value="Other">Other</option>
-              </select>
-            </div>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="qty">Qty</label>
+                        <div class="qty-row">
+                          <button type="button" class="qty-btn" onclick="adjustQty(-1)" aria-label="Decrease quantity">&minus;</button>
+                          <input id="qty" type="number" class="mono qty-input" min="1" value="1" required />
+                          <button type="button" class="qty-btn" onclick="adjustQty(1)" aria-label="Increase quantity">+</button>
+                        </div>
+                      </div>
+                    </div>
 
-            <div>
-              <label for="qty">Qty</label>
-              <div class="qty-row">
-                <button type="button" onclick="adjustQty(-1)" aria-label="Decrease quantity">-</button>
-                <input id="qty" type="number" class="mono" min="1" value="1" required style="text-align:center;" />
-                <button type="button" onclick="adjustQty(1)" aria-label="Increase quantity">+</button>
+                    <div>
+                      <label for="item">Item</label>
+                      <input id="item" type="text" placeholder="Product title, color, size, or SKU description" required />
+                    </div>
+
+                    <div>
+                      <label>Take Pic</label>
+                      <div id="photo-drop" class="photo-box">
+                        <div id="photo-preview-wrap" class="photo-preview-wrap hidden" style="margin-bottom:12px;">
+                          <div class="photo-preview-stage">
+                            <img id="photo-preview" class="photo-preview" alt="Captured orphan item" />
+                          </div>
+                          <div class="photo-preview-bar">
+                            <span id="photo-label" class="mono" style="font-size:12px;color:var(--muted);">Photo ready</span>
+                            <div style="display:flex;gap:8px;">
+                              <button type="button" class="btn btn-outline btn-sm" onclick="openCamera()">Retake</button>
+                              <button type="button" class="btn btn-danger-outline btn-sm" onclick="clearPhoto()">Remove</button>
+                            </div>
+                          </div>
+                        </div>
+                        <div id="photo-empty-ui">
+                          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:8px;"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                          <p style="margin:0;font-size:13px;font-weight:600;color:var(--ink-2);">Capture item photo for Drive backup</p>
+                          <p id="photo-hint" style="margin:4px 0 14px;font-size:12px;color:var(--muted);">Click Take Pic for live camera, drag &amp; drop, or press <strong>Ctrl+V</strong> to paste.</p>
+                          <div class="btn-row">
+                            <button type="button" class="btn btn-amber" onclick="openCamera()">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                              Take Pic
+                            </button>
+                            <button type="button" class="btn btn-outline" onclick="triggerGalleryPick()">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                              Choose Photo
+                            </button>
+                          </div>
+                        </div>
+                        <input id="file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFilePick(event)" />
+                        <input id="gallery-input" type="file" accept="image/*" class="hidden" onchange="handleFilePick(event)" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-foot">
+                    <div id="sync-queue-status" style="font-size:12px;font-weight:500;"></div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;">
+                      <button type="button" id="btn-retry-queue" class="btn btn-outline hidden" onclick="retryFailedQueue()">Retry Failed</button>
+                      <button type="button" class="btn btn-outline" onclick="resetEntryForm()">Reset</button>
+                      <button type="submit" id="btn-save" class="btn btn-primary" style="padding:8px 22px;">Save Entry</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <aside class="card">
+                <div class="card-head card-head-soft">
+                  <h2 class="card-title">Recent Entries</h2>
+                  <span id="recent-entries-count" class="mono" style="font-size:12px;color:var(--muted);">0 total</span>
+                </div>
+                <div id="recent-entries-list"></div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- PACK ORPHAN -->
+          <section id="view-pack" class="hidden">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Pack Orphan</h1>
+                <p class="page-desc">Select logged orphans or scan TIDs to consolidate items into a Pack / Box ID.</p>
+              </div>
+              <div class="tabular" style="font-size:12px;color:var(--muted);">
+                Ready to pack: <strong id="pack-ready-total" class="mono" style="color:var(--ink);">0</strong>
+                <span id="pack-selected-meta" class="hidden"> &middot; Selected: <strong id="pack-selected-top" class="mono" style="color:var(--amber-text);">0</strong></span>
               </div>
             </div>
 
-            <div class="full">
-              <label for="item">Item</label>
-              <input id="item" type="text" placeholder="Describe item name, color, size, or SKU" required />
+            <div class="card">
+              <div class="toolbar-bar">
+                <div class="toolbar-grid-pack">
+                  <div>
+                    <label for="pack-search">Scan or Filter TID</label>
+                    <div class="search-wrap">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                      <input id="pack-search" type="text" class="mono input-sm" placeholder="Search TID, item (Enter selects)" oninput="renderPackTable()" onkeydown="handlePackScanEnter(event)" />
+                    </div>
+                  </div>
+                  <div>
+                    <label for="pack-id">Box / Pack ID</label>
+                    <div style="display:flex;gap:6px;">
+                      <input id="pack-id" type="text" class="mono input-sm" placeholder="BOX-JPX2-001" />
+                      <button type="button" class="btn btn-outline btn-sm" style="min-height:40px;" onclick="suggestBoxId()">Auto</button>
+                    </div>
+                  </div>
+                  <div>
+                    <label for="packed-by">Packed By</label>
+                    <input id="packed-by" type="text" class="input-sm" placeholder="Name / ID" />
+                  </div>
+                  <div style="display:flex;gap:8px;">
+                    <button type="button" id="btn-pack-submit" class="btn btn-primary" style="min-height:40px;width:100%;" onclick="submitPack()">Pack Selected (<span id="pack-count">0</span>)</button>
+                  </div>
+                </div>
+                <div id="pack-qty-summary" class="hidden tabular" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
+              </div>
+              <div id="pack-table-container"></div>
             </div>
+          </section>
 
-            <div class="full">
-              <label>Photo</label>
-              <div id="photo-drop" class="photo-box">
-                <img id="photo-preview" class="photo-preview hidden" alt="Captured orphan item" />
-                <div class="btn-row">
-                  <button type="button" class="btn btn-amber" onclick="openCamera()">Take Pic</button>
-                  <button type="button" class="btn btn-outline" onclick="triggerGalleryPick()">Choose Photo</button>
-                  <button type="button" id="btn-clear-photo" class="btn btn-danger-outline hidden" onclick="clearPhoto()">Remove</button>
-                </div>
-                <input id="file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFilePick(event)" />
-                <input id="gallery-input" type="file" accept="image/*" class="hidden" onchange="handleFilePick(event)" />
-                <div id="photo-hint" style="font-size:12px;color:var(--muted);margin-top:8px;">
-                  Click Take Pic to open the live camera (works on laptops &amp; phones), drag &amp; drop, or press <strong>Ctrl+V</strong> to paste.
-                </div>
+          <!-- DEPART ORPHAN -->
+          <section id="view-depart" class="hidden">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Depart Orphan</h1>
+                <p class="page-desc">Dispatch packed orphan boxes on a manifest or review full departure history.</p>
+              </div>
+              <div class="seg-tabs">
+                <button type="button" id="sub-Packed" class="active" onclick="setDepartFilter('Packed')">Packed (0)</button>
+                <button type="button" id="sub-Departed" onclick="setDepartFilter('Departed')">Departed (0)</button>
+                <button type="button" id="sub-All" onclick="setDepartFilter('All')">All (0)</button>
               </div>
             </div>
-          </div>
 
-          <div class="actions-end" style="align-items:center;justify-content:space-between;flex-wrap:wrap;">
-            <div id="sync-queue-status" style="font-size:12px;color:var(--muted);"></div>
-            <div style="display:flex;gap:10px;">
-              <button type="button" id="btn-retry-queue" class="btn btn-outline hidden" onclick="retryFailedQueue()">Retry Failed</button>
-              <button type="button" class="btn btn-outline" onclick="resetEntryForm()">Reset</button>
-              <button type="submit" id="btn-save" class="btn btn-primary">Save Entry</button>
+            <div class="card">
+              <div id="depart-toolbar" class="toolbar-bar">
+                <div id="depart-dispatch-grid" class="toolbar-grid-depart">
+                  <div>
+                    <label for="depart-search">Filter Box / TID</label>
+                    <div class="search-wrap">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                      <input id="depart-search" type="text" class="mono input-sm" placeholder="Box ID or TID" oninput="renderDepartTable()" />
+                    </div>
+                  </div>
+                  <div id="wrap-manifest">
+                    <label for="manifest-no">Manifest / Vehicle</label>
+                    <input id="manifest-no" type="text" class="mono input-sm" placeholder="MAN-2026-01" />
+                  </div>
+                  <div id="wrap-destination">
+                    <label for="destination">Destination</label>
+                    <input id="destination" type="text" class="input-sm" value="Return Center" placeholder="Return Center" />
+                  </div>
+                  <div id="wrap-departed-by">
+                    <label for="departed-by">Departed By</label>
+                    <input id="departed-by" type="text" class="input-sm" placeholder="Name / ID" />
+                  </div>
+                  <div id="wrap-depart-btn">
+                    <button type="button" id="btn-depart-submit" class="btn btn-primary" style="min-height:40px;width:100%;" onclick="submitDepart()">Depart Selected (<span id="depart-count">0</span>)</button>
+                  </div>
+                </div>
+              </div>
+              <div id="depart-table-container"></div>
             </div>
-          </div>
-        </form>
-      </section>
+          </section>
 
-      <!-- PACK ORPHAN -->
-      <section id="view-pack" class="card hidden">
-        <h1>Pack Orphan</h1>
-        <p class="subtitle">Select logged items and assign them to a Box / Pack ID.</p>
-
-        <div class="toolbar">
-          <div>
-            <label for="pack-search">Scan / Filter TID</label>
-            <input id="pack-search" type="text" class="mono" placeholder="Filter TID or item (Enter selects)" oninput="renderPackTable()" onkeydown="handlePackScanEnter(event)" />
-          </div>
-          <div>
-            <label for="pack-id">Box / Pack ID</label>
-            <div style="display:flex;gap:6px;">
-              <input id="pack-id" type="text" class="mono" placeholder="BOX-JPX2-001" />
-              <button type="button" class="btn btn-outline" onclick="suggestBoxId()">Auto</button>
+          <!-- ADMIN USERS & PERMISSIONS -->
+          <section id="view-users" class="hidden">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Users &amp; Permissions</h1>
+                <p class="page-desc">Manage team accounts and toggle access for each workflow menu.</p>
+              </div>
+              <div class="page-actions">
+                <button type="button" class="btn btn-outline" onclick="refreshUsers()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+                  Refresh
+                </button>
+                <button type="button" class="btn btn-primary" onclick="openUserModal(null)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  Add User
+                </button>
+              </div>
             </div>
-          </div>
-          <div>
-            <label for="packed-by">Packed By</label>
-            <input id="packed-by" type="text" placeholder="Operator name" />
-          </div>
-        </div>
 
-        <div class="btn-row" style="justify-content:space-between;">
-          <button type="button" class="btn btn-outline" onclick="refreshSheet('pack')">Refresh</button>
-          <button type="button" id="btn-pack-submit" class="btn btn-primary" onclick="submitPack()">Pack Selected (<span id="pack-count">0</span>)</button>
-        </div>
+            <div class="stack">
+              <div id="users-summary-strip" class="kpi-strip">
+                <div class="kpi-cell"><div class="kpi-label">Total Accounts</div><div id="sum-users-total" class="kpi-val kpi-val-sm mono">0</div></div>
+                <div class="kpi-cell"><div class="kpi-label">Active</div><div id="sum-users-active" class="kpi-val kpi-val-sm mono" style="color:var(--green-text);">0</div></div>
+                <div class="kpi-cell"><div class="kpi-label">Admins</div><div id="sum-users-admins" class="kpi-val kpi-val-sm mono">0</div></div>
+                <div class="kpi-cell"><div class="kpi-label">Standard Users</div><div id="sum-users-std" class="kpi-val kpi-val-sm mono">0</div></div>
+              </div>
 
-        <div id="pack-table-container"></div>
-      </section>
+              <div class="card">
+                <div class="toolbar-users">
+                  <div class="search-wrap" style="width:100%;max-width:280px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    <input id="users-search" type="text" class="input-sm" placeholder="Search name or username" oninput="renderUsersTable()" />
+                  </div>
+                  <div class="seg-tabs">
+                    <button type="button" id="ufilter-all" class="active" onclick="setUserRoleFilter('all')">All (0)</button>
+                    <button type="button" id="ufilter-admin" onclick="setUserRoleFilter('admin')">Admins (0)</button>
+                    <button type="button" id="ufilter-user" onclick="setUserRoleFilter('user')">Users (0)</button>
+                  </div>
+                </div>
+                <div id="users-table-container"></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
 
-      <!-- DEPART ORPHAN -->
-      <section id="view-depart" class="card hidden">
-        <h1>Depart Orphan</h1>
-        <p class="subtitle">Dispatch packed boxes on a manifest or view all logged records.</p>
-
-        <div class="subtabs">
-          <button id="sub-Packed" class="active" onclick="setDepartFilter('Packed')">Packed</button>
-          <button id="sub-Departed" onclick="setDepartFilter('Departed')">Departed</button>
-          <button id="sub-All" onclick="setDepartFilter('All')">All Logs</button>
-        </div>
-
-        <div id="depart-toolbar" class="toolbar">
-          <div>
-            <label for="depart-search">Filter Box / TID</label>
-            <input id="depart-search" type="text" class="mono" placeholder="Box ID or TID" oninput="renderDepartTable()" />
-          </div>
-          <div>
-            <label for="manifest-no">Manifest / Vehicle No</label>
-            <input id="manifest-no" type="text" class="mono" placeholder="MAN-2026-01" />
-          </div>
-          <div>
-            <label for="destination">Destination</label>
-            <input id="destination" type="text" value="Return Center" placeholder="Return Center / Hub" />
-          </div>
-        </div>
-
-        <div class="btn-row" style="justify-content:space-between;align-items:flex-end;">
-          <div style="flex:1;max-width:260px;">
-            <label for="departed-by">Departed By</label>
-            <input id="departed-by" type="text" placeholder="Operator name" />
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-outline" onclick="refreshSheet('depart')">Refresh</button>
-            <button type="button" id="btn-depart-submit" class="btn btn-primary" onclick="submitDepart()">Depart Selected (<span id="depart-count">0</span>)</button>
-          </div>
-        </div>
-
-        <div id="depart-table-container"></div>
-      </section>
-
-      <!-- ADMIN USERS & PERMISSIONS -->
-      <section id="view-users" class="card hidden">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <div>
-            <h1>Users &amp; Permissions</h1>
-            <p class="subtitle" style="margin-bottom:0;">Add, edit, or delete user accounts and allow specific portal menus.</p>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="refreshUsers()">Refresh</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="openUserModal(null)">Add User</button>
-          </div>
-        </div>
-        <div id="users-table-container"></div>
-      </section>
-    </main>
+    <!-- Mobile Bottom Navigation (populated dynamically per allowed menus) -->
+    <nav id="mobile-bottom-nav" class="mobile-nav" aria-label="Mobile navigation"></nav>
   </div>
 
   <!-- LIVE CAMERA MODAL -->
@@ -792,7 +1005,9 @@
     <div class="modal">
       <div class="modal-head">
         <span id="camera-modal-title">Camera</span>
-        <button type="button" class="btn btn-sm btn-outline" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="closeCamera()">Close</button>
+        <button type="button" class="icon-close" onclick="closeCamera()" aria-label="Close camera">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div class="cam-box">
         <div id="camera-loading" class="cam-msg hidden">
@@ -812,9 +1027,9 @@
       </div>
       <canvas id="camera-canvas" class="hidden"></canvas>
       <div class="modal-foot">
-        <button type="button" id="btn-flip" class="btn btn-outline" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="switchCameraFacing()" disabled>Flip</button>
+        <button type="button" id="btn-flip" class="btn btn-outline btn-sm" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="switchCameraFacing()" disabled>Flip</button>
         <button type="button" id="btn-shutter" class="btn btn-amber" onclick="capturePhoto()" disabled>Capture Pic</button>
-        <button type="button" class="btn btn-outline" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="closeCamera(); triggerGalleryPick();">File</button>
+        <button type="button" class="btn btn-outline btn-sm" style="background:#1e293b;color:#fff;border-color:#334155;" onclick="closeCamera(); triggerGalleryPick();">File</button>
       </div>
     </div>
   </div>
@@ -823,47 +1038,61 @@
   <div id="user-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Manage user">
     <div class="modal modal-light">
       <div class="modal-head">
-        <span id="user-modal-title">Add User</span>
-        <button type="button" class="btn btn-sm btn-outline" onclick="closeUserModal()">Close</button>
+        <span id="user-modal-title">Add New User</span>
+        <button type="button" class="icon-close" onclick="closeUserModal()" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <form id="user-form" onsubmit="submitUserForm(event)">
-        <div class="modal-body">
+        <div class="modal-body stack" style="gap:14px;">
           <input id="u-id" type="hidden" />
-          <div class="grid">
+          <div class="grid-2" style="gap:14px;">
             <div>
               <label for="u-username">Username</label>
-              <input id="u-username" type="text" class="mono" placeholder="e.g. rahul" required />
+              <input id="u-username" type="text" class="mono input-sm" placeholder="e.g. rahul" required />
             </div>
             <div>
               <label for="u-name">Display Name</label>
-              <input id="u-name" type="text" placeholder="Full name" required />
+              <input id="u-name" type="text" class="input-sm" placeholder="e.g. Rahul Kumar" required />
             </div>
           </div>
-          <div style="margin-top:12px;">
+          <div>
             <label for="u-password" id="u-password-label">Password</label>
-            <input id="u-password" type="password" placeholder="Minimum 6 characters" />
+            <input id="u-password" type="password" class="input-sm" placeholder="Minimum 6 characters" />
           </div>
-          <div class="grid" style="margin-top:12px;">
+          <div class="grid-2" style="gap:14px;">
             <div>
               <label for="u-role">Role</label>
-              <select id="u-role" onchange="syncRolePermVisibility()">
+              <select id="u-role" class="input-sm" onchange="syncRolePermVisibility()">
                 <option value="user">User</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
             <div>
               <label for="u-status">Status</label>
-              <select id="u-status">
+              <select id="u-status" class="input-sm">
                 <option value="active">Active</option>
                 <option value="disabled">Disabled</option>
               </select>
             </div>
           </div>
-          <div id="u-perms-box" class="perm-box">
-            <div style="font-size:12px;font-weight:600;color:#334155;">Allowed Portal Menus</div>
-            <label class="perm-item"><input id="u-perm-entry" type="checkbox" checked /> Orphan Entry</label>
-            <label class="perm-item"><input id="u-perm-pack" type="checkbox" /> Pack Orphan</label>
-            <label class="perm-item"><input id="u-perm-depart" type="checkbox" /> Depart Orphan</label>
+          <div style="border-top:1px solid var(--border-soft);padding-top:14px;">
+            <div style="font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:8px;">Allowed Portal Menus</div>
+            <p id="u-admin-note" class="hidden" style="margin:0;font-size:12px;color:var(--muted);">Admins automatically have access to Dashboard, Users, and all workflow menus.</p>
+            <div id="u-perms-box" class="perm-list">
+              <div class="perm-row">
+                <span>Orphan Entry</span>
+                <button type="button" role="switch" id="u-perm-entry" class="switch" aria-checked="true" onclick="toggleModalPerm('u-perm-entry')"><span class="switch-thumb"></span></button>
+              </div>
+              <div class="perm-row">
+                <span>Pack Orphan</span>
+                <button type="button" role="switch" id="u-perm-pack" class="switch" aria-checked="false" onclick="toggleModalPerm('u-perm-pack')"><span class="switch-thumb"></span></button>
+              </div>
+              <div class="perm-row">
+                <span>Depart Orphan</span>
+                <button type="button" role="switch" id="u-perm-depart" class="switch" aria-checked="false" onclick="toggleModalPerm('u-perm-depart')"><span class="switch-thumb"></span></button>
+              </div>
+            </div>
           </div>
           <div id="u-form-error" class="login-err hidden" role="alert"></div>
         </div>
@@ -877,16 +1106,14 @@
 
   <!-- ADMIN DELETE USER CONFIRM MODAL -->
   <div id="delete-user-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm delete user">
-    <div class="modal modal-light" style="max-width:380px;">
-      <div class="modal-head">
-        <span>Delete User Account?</span>
-      </div>
+    <div class="modal modal-light" style="max-width:390px;">
+      <div class="modal-head"><span>Delete user account?</span></div>
       <div class="modal-body">
-        <p id="delete-user-msg" style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;"></p>
+        <p id="delete-user-msg" style="margin:0;font-size:13px;color:var(--muted);line-height:1.55;"></p>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" onclick="closeDeleteUserModal()">Cancel</button>
-        <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">Delete</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">Delete User</button>
       </div>
     </div>
   </div>
@@ -896,13 +1123,15 @@
     <div class="modal modal-light">
       <div class="modal-head">
         <span>Google Sheet API Connection</span>
-        <button type="button" class="btn btn-sm btn-outline" onclick="closeSettings()">Close</button>
+        <button type="button" class="icon-close" onclick="closeSettings()" aria-label="Close settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
       </div>
       <div class="modal-body">
         <label for="api-url-input">Deployed Apps Script Web App URL (ends in /exec)</label>
-        <input id="api-url-input" type="url" class="mono" placeholder="https://script.google.com/macros/s/.../exec" />
+        <input id="api-url-input" type="url" class="mono input-sm" placeholder="https://script.google.com/macros/s/.../exec" />
         <p style="font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5;">
-          Database Sheet: <a href="https://docs.google.com/spreadsheets/d/1NBRmiXT_VyQHtWC4VfbF-0iOZc9qB2nbjAy63ECjPv4/edit" target="_blank" rel="noopener" style="color:var(--info);">Open Google Sheet</a><br />
+          Database Sheet: <a href="https://docs.google.com/spreadsheets/d/1NBRmiXT_VyQHtWC4VfbF-0iOZc9qB2nbjAy63ECjPv4/edit" target="_blank" rel="noopener" style="color:var(--blue-text);font-weight:600;">Open Google Sheet</a><br />
           This setting is only visible to Admin accounts.
         </p>
         <div id="api-test-result" style="font-size:12px;margin-top:10px;font-weight:600;"></div>
@@ -931,6 +1160,8 @@
     let facingMode = 'environment';
     let allRows = [];
     let allUsers = [];
+    let activeTab = 'entry';
+    let userRoleFilter = 'all';
     let departFilter = 'Packed';
     let deleteTargetUserId = '';
     const selectedPackIds = new Set();
@@ -938,6 +1169,65 @@
     const saveQueue = [];
     const failedQueue = [];
     let isProcessingQueue = false;
+
+    const TAB_LABELS = {
+      dashboard: 'Dashboard',
+      entry: 'Orphan Entry',
+      pack: 'Pack Orphan',
+      depart: 'Depart Orphan',
+      users: 'Users & Permissions',
+    };
+    const TAB_SHORT = {
+      dashboard: 'Dash',
+      entry: 'Entry',
+      pack: 'Pack',
+      depart: 'Depart',
+      users: 'Users',
+    };
+    const TAB_ICONS = {
+      dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>',
+      entry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11v6"/><path d="M9 14h6"/></svg>',
+      pack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" x2="12" y1="22" y2="12"/></svg>',
+      depart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+      users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    };
+
+    function getInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'U';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('login-password');
+      const openIcon = document.getElementById('icon-eye-open');
+      const offIcon = document.getElementById('icon-eye-off');
+      const btn = document.getElementById('btn-pw-toggle');
+      const showing = inp.type === 'text';
+      inp.type = showing ? 'password' : 'text';
+      openIcon.classList.toggle('hidden', !showing);
+      offIcon.classList.toggle('hidden', showing);
+      btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    }
+
+    function setSwitchState(id, checked, disabled) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.setAttribute('aria-checked', checked ? 'true' : 'false');
+      if (typeof disabled === 'boolean') el.disabled = disabled;
+    }
+
+    function getSwitchState(id) {
+      const el = document.getElementById(id);
+      return Boolean(el && el.getAttribute('aria-checked') === 'true');
+    }
+
+    function toggleModalPerm(id) {
+      const el = document.getElementById(id);
+      if (!el || el.disabled) return;
+      el.setAttribute('aria-checked', el.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    }
 
     function loadCachedRows() {
       try {
@@ -1006,6 +1296,44 @@
       return Boolean(currentUser.permissions && currentUser.permissions[menu]);
     }
 
+    function updateNavCounts() {
+      let logged = 0, packed = 0, departed = 0;
+      allRows.forEach((r) => {
+        if (r.status === 'Logged') logged++;
+        else if (r.status === 'Packed') packed++;
+        else if (r.status === 'Departed') departed++;
+      });
+      const packEl = document.getElementById('nav-count-pack');
+      const depEl = document.getElementById('nav-count-depart');
+      if (packEl) packEl.textContent = String(logged);
+      if (depEl) depEl.textContent = String(packed);
+      const readyEl = document.getElementById('pack-ready-total');
+      if (readyEl) readyEl.textContent = String(logged);
+      const subP = document.getElementById('sub-Packed');
+      const subD = document.getElementById('sub-Departed');
+      const subA = document.getElementById('sub-All');
+      if (subP) subP.textContent = 'Packed (' + packed + ')';
+      if (subD) subD.textContent = 'Departed (' + departed + ')';
+      if (subA) subA.textContent = 'All (' + allRows.length + ')';
+    }
+
+    function renderMobileNav() {
+      const nav = document.getElementById('mobile-bottom-nav');
+      if (!nav || !currentUser) return;
+      const isAdmin = currentUser.role === 'admin';
+      const order = isAdmin ? ['dashboard', 'entry', 'pack', 'depart', 'users'] : ['entry', 'pack', 'depart'];
+      const allowed = order.filter((m) => canUse(m));
+      nav.innerHTML = allowed.map((id) =>
+        '<button type="button" class="mnav-btn' + (activeTab === id ? ' active' : '') + '" data-mnav="' + id + '">' +
+        TAB_ICONS[id] + '<span>' + TAB_SHORT[id] + '</span></button>'
+      ).join('');
+      nav.querySelectorAll('[data-mnav]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-mnav'));
+        });
+      });
+    }
+
     function forceLogout(message) {
       sessionToken = '';
       currentUser = null;
@@ -1027,6 +1355,7 @@
       e.preventDefault();
       const errEl = document.getElementById('login-error');
       const btn = document.getElementById('btn-login');
+      const labelEl = document.getElementById('btn-login-label');
       errEl.classList.add('hidden');
       const apiUrl = getApiUrl();
       if (!apiUrl) {
@@ -1038,7 +1367,7 @@
       const username = document.getElementById('login-username').value.trim().toLowerCase();
       const password = document.getElementById('login-password').value;
       btn.disabled = true;
-      btn.textContent = 'Signing in...';
+      labelEl.textContent = 'Signing in...';
 
       try {
         const res = await fetch(apiUrl, {
@@ -1064,7 +1393,7 @@
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Sign In';
+        labelEl.textContent = 'Sign In';
       }
     }
 
@@ -1087,22 +1416,31 @@
       document.getElementById('app-shell').classList.remove('hidden');
 
       const isAdmin = currentUser.role === 'admin';
-      document.getElementById('signed-user-label').textContent =
-        currentUser.name + ' (' + (isAdmin ? 'Admin' : 'User') + ')';
+      document.getElementById('sidebar-avatar').textContent = getInitials(currentUser.name);
+      document.getElementById('signed-user-label').textContent = currentUser.name;
+      document.getElementById('signed-user-role').textContent = (isAdmin ? 'Admin' : 'User') + ' portal';
 
       // Strictly hide Admin-only controls & API URL button from User portal
       document.getElementById('btn-admin-api').classList.toggle('hidden', !isAdmin);
       document.getElementById('btn-export-csv').classList.toggle('hidden', !isAdmin);
 
       document.getElementById('tab-dashboard').classList.toggle('hidden', !isAdmin);
+      document.getElementById('nav-group-overview').classList.toggle('hidden', !isAdmin);
       document.getElementById('tab-users').classList.toggle('hidden', !isAdmin);
-      document.getElementById('tab-entry').classList.toggle('hidden', !canUse('entry'));
-      document.getElementById('tab-pack').classList.toggle('hidden', !canUse('pack'));
-      document.getElementById('tab-depart').classList.toggle('hidden', !canUse('depart'));
+      document.getElementById('nav-group-admin').classList.toggle('hidden', !isAdmin);
+
+      const showEntry = canUse('entry');
+      const showPack = canUse('pack');
+      const showDepart = canUse('depart');
+      document.getElementById('tab-entry').classList.toggle('hidden', !showEntry);
+      document.getElementById('tab-pack').classList.toggle('hidden', !showPack);
+      document.getElementById('tab-depart').classList.toggle('hidden', !showDepart);
+      document.getElementById('nav-group-ops').classList.toggle('hidden', !(showEntry || showPack || showDepart));
 
       document.getElementById('packed-by').value = currentUser.name || '';
       document.getElementById('departed-by').value = currentUser.name || '';
 
+      updateNavCounts();
       const order = isAdmin ? ['dashboard', 'entry', 'pack', 'depart', 'users'] : ['entry', 'pack', 'depart'];
       const firstAllowed = order.find((m) => canUse(m));
       if (!firstAllowed) {
@@ -1110,6 +1448,7 @@
           document.getElementById('view-' + t).classList.add('hidden');
         });
         document.getElementById('view-no-access').classList.remove('hidden');
+        renderMobileNav();
         return;
       }
 
@@ -1155,7 +1494,7 @@
         out.textContent = 'Paste your /exec URL first.';
         return;
       }
-      out.style.color = '#5a6475';
+      out.style.color = '#64748b';
       out.textContent = 'Testing connection...';
       try {
         const sep = val.includes('?') ? '&' : '?';
@@ -1196,7 +1535,9 @@
       if (!apiUrl || !sessionToken) return;
 
       if (allRows.length > 0) {
+        updateNavCounts();
         renderDashboard();
+        renderRecentEntries();
         renderPackTable();
         renderDepartTable();
       } else {
@@ -1226,7 +1567,9 @@
         selectedPackIds.clear();
         selectedDepartIds.clear();
         updateSelectedCounts();
+        updateNavCounts();
         renderDashboard();
+        renderRecentEntries();
         renderPackTable();
         renderDepartTable();
       } catch (err) {
@@ -1255,19 +1598,32 @@
       refreshUsers();
     }
 
+    function refreshActiveView() {
+      if (currentUser && currentUser.role === 'admin' && (activeTab === 'dashboard' || activeTab === 'users')) {
+        refreshAllAdmin();
+      } else {
+        refreshSheet('both');
+      }
+    }
+
     function switchTab(tab) {
       if (!canUse(tab)) return;
+      activeTab = tab;
       ['dashboard', 'entry', 'pack', 'depart', 'users'].forEach((t) => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('tab-' + t).classList.toggle('active', t === tab);
       });
-      if (tab === 'dashboard') { renderDashboard(); }
-      if (tab === 'pack') { refreshSheet('pack'); }
-      if (tab === 'depart') { refreshSheet('depart'); }
-      if (tab === 'users') { refreshUsers(); }
+      const titleEl = document.getElementById('topbar-title');
+      if (titleEl) titleEl.textContent = TAB_LABELS[tab] || 'Orphan Desk';
+      renderMobileNav();
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'entry') renderRecentEntries();
+      if (tab === 'pack') { renderPackTable(); refreshSheet('pack'); }
+      if (tab === 'depart') { renderDepartTable(); refreshSheet('depart'); }
+      if (tab === 'users') { renderUsersTable(); refreshUsers(); }
     }
 
-    // DASHBOARD
+    // DASHBOARD (exact match to DashboardView.tsx)
     function renderDashboard() {
       const root = document.getElementById('dashboard-content');
       if (!root || !currentUser || currentUser.role !== 'admin') return;
@@ -1283,7 +1639,7 @@
         else if (r.status === 'Packed') packed++;
         else if (r.status === 'Departed') departed++;
 
-        const cat = r.category || 'Other';
+        const cat = r.category || 'Uncategorized';
         if (!cats[cat]) cats[cat] = { count: 0, qty: 0 };
         cats[cat].count += 1;
         cats[cat].qty += q;
@@ -1303,6 +1659,11 @@
       });
 
       const activeUsers = allUsers.filter((u) => u.active).length;
+      const totalRecords = allRows.length;
+      const loggedPct = totalRecords ? (logged / totalRecords) * 100 : 0;
+      const packedPct = totalRecords ? (packed / totalRecords) * 100 : 0;
+      const departedPct = totalRecords ? (departed / totalRecords) * 100 : 0;
+
       const catList = Object.keys(cats).map((k) => ({ name: k, count: cats[k].count, qty: cats[k].qty }))
         .sort((a, b) => b.qty - a.qty).slice(0, 6);
       const maxQty = Math.max(1, ...catList.map((c) => c.qty));
@@ -1315,74 +1676,151 @@
         total: ops[k].logged + ops[k].packed + ops[k].departed,
       })).sort((a, b) => b.total - a.total).slice(0, 6);
 
+      const arrowSvg = '<svg class="kpi-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>';
+      const extSvg = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>';
+
       const catHtml = catList.length
-        ? catList.map((c) => {
+        ? '<div class="bar-list">' + catList.map((c) => {
             const pct = Math.max(4, Math.round((c.qty / maxQty) * 100));
-            return '<div class="bar-row"><div class="bar-label"><span>' + escapeHtml(c.name) + '</span><span class="mono" style="color:var(--muted);">' + c.count + ' item(s) · ' + c.qty + ' qty</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
-          }).join('')
-        : '<div class="empty" style="padding:20px;">No entries logged yet.</div>';
+            return '<div><div class="bar-head"><span style="font-weight:500;color:var(--ink);">' + escapeHtml(c.name) + '</span><span class="mono" style="color:var(--muted);white-space:nowrap;">' + c.count + ' item' + (c.count === 1 ? '' : 's') + ' &middot; ' + c.qty + ' units</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
+          }).join('') + '</div>'
+        : '<div class="empty" style="padding:36px 12px;">No entries logged yet.</div>';
 
       const opHtml = opList.length
-        ? '<table style="min-width:0;margin-top:10px;"><thead><tr><th>Operator</th><th class="text-right">Logged</th><th class="text-right">Packed</th><th class="text-right">Departed</th></tr></thead><tbody>' +
-          opList.map((o) => '<tr><td>' + escapeHtml(o.name) + '</td><td class="mono text-right st-logged">' + o.logged + '</td><td class="mono text-right st-packed">' + o.packed + '</td><td class="mono text-right st-departed">' + o.departed + '</td></tr>').join('') +
-          '</tbody></table>'
-        : '<div class="empty" style="padding:20px;">No operator activity yet.</div>';
+        ? '<div class="table-wrap" style="margin-top:14px;"><table class="table-compact"><thead><tr><th>Operator</th><th class="text-right">Logged</th><th class="text-right">Packed</th><th class="text-right">Departed</th><th class="text-right">Total</th></tr></thead><tbody>' +
+          opList.map((o) => '<tr><td style="font-weight:500;color:var(--ink);">' + escapeHtml(o.name) + '</td><td class="mono text-right st-logged">' + o.logged + '</td><td class="mono text-right st-packed">' + o.packed + '</td><td class="mono text-right st-departed">' + o.departed + '</td><td class="mono text-right" style="font-weight:600;color:var(--ink);">' + o.total + '</td></tr>').join('') +
+          '</tbody></table></div>'
+        : '<div class="empty" style="padding:36px 12px;">No operator activity recorded yet.</div>';
 
       const recent = allRows.slice(0, 10);
       const recentHtml = recent.length
-        ? '<div class="table-wrap"><table><thead><tr><th>TID</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>Logged By</th><th>Time</th><th>Photo</th></tr></thead><tbody>' +
+        ? '<div class="table-wrap"><table><thead><tr><th>TID</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>Logged By</th><th>Timestamp</th><th class="text-right">Photo</th></tr></thead><tbody>' +
           recent.map((r) => {
             const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
-            const photo = isSafeUrl(r.photoUrl) ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
-            return '<tr><td class="mono">' + escapeHtml(r.tid) + '</td><td class="mono">' + escapeHtml(r.fc) + '</td><td>' + escapeHtml(r.category) + '</td><td>' + escapeHtml(r.item) + '</td><td class="mono text-right">' + (Number(r.qty) || 1) + '</td><td class="' + stClass + '">' + escapeHtml(r.status) + '</td><td>' + escapeHtml(r.loggedBy || '-') + '</td><td class="mono">' + escapeHtml(r.timestamp) + '</td><td>' + photo + '</td></tr>';
+            const photo = isSafeUrl(r.photoUrl) ? '<a class="drive-link" href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">Drive ' + extSvg + '</a>' : '<span style="color:#94a3b8;">-</span>';
+            return '<tr><td class="mono" style="font-weight:600;">' + escapeHtml(r.tid) + '</td><td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td><td style="color:var(--muted);">' + escapeHtml(r.category) + '</td><td class="cell-truncate">' + escapeHtml(r.item) + '</td><td class="mono text-right" style="font-weight:500;">' + (Number(r.qty) || 1) + '</td><td class="' + stClass + '">' + escapeHtml(r.status) + '</td><td style="color:var(--muted);">' + escapeHtml(r.loggedBy || '-') + '</td><td class="mono" style="color:var(--muted);white-space:nowrap;">' + escapeHtml(r.timestamp) + '</td><td class="text-right">' + photo + '</td></tr>';
           }).join('') +
           '</tbody></table></div>'
-        : '<div class="empty">No orphan items logged yet.</div>';
+        : '<div class="empty"><strong>No orphan items logged yet</strong>Create your first entry to populate workflow metrics.</div>';
 
       root.innerHTML =
-        '<div class="kpi-grid">' +
-          '<div class="kpi-card"><div class="kpi-label">Logged</div><div class="kpi-value mono">' + logged + '</div><div class="kpi-meta">Ready to pack</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Packed</div><div class="kpi-value mono">' + packed + '</div><div class="kpi-meta">Ready to depart</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Departed</div><div class="kpi-value mono">' + departed + '</div><div class="kpi-meta"><span class="mono">' + totalQty + '</span> total units</div></div>' +
-          '<div class="kpi-card"><div class="kpi-label">Active Users</div><div class="kpi-value mono">' + activeUsers + '</div><div class="kpi-meta"><span class="mono">' + allUsers.length + '</span> total accounts</div></div>' +
+        '<div class="kpi-strip">' +
+          '<button type="button" class="kpi-cell" onclick="switchTab(\'pack\')">' +
+            '<div class="kpi-top"><span class="kpi-label">Logged Queue</span><span style="color:#d97706;">' + TAB_ICONS.entry.replace('<svg ', '<svg width="16" height="16" ') + '</span></div>' +
+            '<div class="kpi-val-row"><span class="kpi-val mono">' + logged + '</span>' + arrowSvg + '</div>' +
+            '<span class="kpi-meta">Awaiting box packing</span>' +
+          '</button>' +
+          '<button type="button" class="kpi-cell" onclick="switchTab(\'depart\')">' +
+            '<div class="kpi-top"><span class="kpi-label">Packed Ready</span><span style="color:#2563eb;">' + TAB_ICONS.pack.replace('<svg ', '<svg width="16" height="16" ') + '</span></div>' +
+            '<div class="kpi-val-row"><span class="kpi-val mono">' + packed + '</span>' + arrowSvg + '</div>' +
+            '<span class="kpi-meta">Ready for manifest dispatch</span>' +
+          '</button>' +
+          '<button type="button" class="kpi-cell" onclick="switchTab(\'depart\')">' +
+            '<div class="kpi-top"><span class="kpi-label">Departed</span><span style="color:#15803d;">' + TAB_ICONS.depart.replace('<svg ', '<svg width="16" height="16" ') + '</span></div>' +
+            '<div class="kpi-val-row"><span class="kpi-val mono">' + departed + '</span>' + arrowSvg + '</div>' +
+            '<span class="kpi-meta"><strong class="mono" style="color:var(--ink-2);">' + totalQty + '</strong> total units tracked</span>' +
+          '</button>' +
+          '<button type="button" class="kpi-cell" onclick="switchTab(\'users\')">' +
+            '<div class="kpi-top"><span class="kpi-label">Active Users</span><span style="color:#475569;">' + TAB_ICONS.users.replace('<svg ', '<svg width="16" height="16" ') + '</span></div>' +
+            '<div class="kpi-val-row"><span class="kpi-val mono">' + activeUsers + '</span>' + arrowSvg + '</div>' +
+            '<span class="kpi-meta"><strong class="mono" style="color:var(--ink-2);">' + allUsers.length + '</strong> total accounts</span>' +
+          '</button>' +
         '</div>' +
-        '<div class="two-col">' +
-          '<div class="card"><h2>Category Volume</h2>' + catHtml + '</div>' +
-          '<div class="card"><h2>Operator Activity</h2>' + opHtml + '</div>' +
+        '<div class="card card-pad" style="padding:20px 24px;">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;">' +
+            '<h2 class="card-title">Workflow Distribution</h2>' +
+            '<div class="legend tabular">' +
+              '<span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span>Logged <strong class="mono" style="color:var(--ink);">' + Math.round(loggedPct) + '%</strong></span>' +
+              '<span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>Packed <strong class="mono" style="color:var(--ink);">' + Math.round(packedPct) + '%</strong></span>' +
+              '<span class="legend-item"><span class="swatch" style="background:#16a34a;"></span>Departed <strong class="mono" style="color:var(--ink);">' + Math.round(departedPct) + '%</strong></span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="dist-bar">' +
+            (loggedPct > 0 ? '<div class="dist-seg-logged" style="width:' + loggedPct.toFixed(2) + '%;"></div>' : '') +
+            (packedPct > 0 ? '<div class="dist-seg-packed" style="width:' + packedPct.toFixed(2) + '%;"></div>' : '') +
+            (departedPct > 0 ? '<div class="dist-seg-departed" style="width:' + departedPct.toFixed(2) + '%;"></div>' : '') +
+          '</div>' +
         '</div>' +
-        '<div class="card"><h2>Recent Activity</h2>' + recentHtml + '</div>';
+        '<div class="grid-2-lg">' +
+          '<div class="card card-pad"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><div><h2 class="card-title">Category Volume</h2><p class="card-sub">Top categories ranked by total units.</p></div><span class="mono" style="font-size:12px;color:#94a3b8;">' + catList.length + ' shown</span></div>' + catHtml + '</div>' +
+          '<div class="card card-pad"><div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;"><div><h2 class="card-title">Operator Activity</h2><p class="card-sub">Actions completed per team member.</p></div><span class="mono" style="font-size:12px;color:#94a3b8;">' + opList.length + ' active</span></div>' + opHtml + '</div>' +
+        '</div>' +
+        '<div class="card">' +
+          '<div class="card-head"><div><h2 class="card-title">Recent Orphan Activity</h2><p class="card-sub">Latest ' + recent.length + ' logged record' + (recent.length === 1 ? '' : 's') + '.</p></div><button type="button" class="btn btn-outline btn-xs" onclick="switchTab(\'depart\')">View all logs</button></div>' +
+          recentHtml +
+        '</div>';
     }
 
-    // USERS & PERMISSIONS
+    // USERS & PERMISSIONS (exact match to UsersView.tsx with pill toggle switches)
+    function setUserRoleFilter(role) {
+      userRoleFilter = role;
+      ['all', 'admin', 'user'].forEach((r) => {
+        const btn = document.getElementById('ufilter-' + r);
+        if (btn) btn.classList.toggle('active', r === role);
+      });
+      renderUsersTable();
+    }
+
     function renderUsersTable() {
       const box = document.getElementById('users-table-container');
       if (!box) return;
-      if (!allUsers.length) {
-        box.innerHTML = '<div class="empty">No users found.</div>';
+
+      const activeCount = allUsers.filter((u) => u.active).length;
+      const adminCount = allUsers.filter((u) => u.role === 'admin').length;
+      const stdCount = allUsers.length - adminCount;
+
+      document.getElementById('sum-users-total').textContent = String(allUsers.length);
+      document.getElementById('sum-users-active').textContent = String(activeCount);
+      document.getElementById('sum-users-admins').textContent = String(adminCount);
+      document.getElementById('sum-users-std').textContent = String(stdCount);
+      document.getElementById('ufilter-all').textContent = 'All (' + allUsers.length + ')';
+      document.getElementById('ufilter-admin').textContent = 'Admins (' + adminCount + ')';
+      document.getElementById('ufilter-user').textContent = 'Users (' + stdCount + ')';
+
+      const searchEl = document.getElementById('users-search');
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const filtered = allUsers.filter((u) => {
+        if (userRoleFilter !== 'all' && u.role !== userRoleFilter) return false;
+        if (!q) return true;
+        return (u.name || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q);
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="empty"><strong>No matching users found</strong>Try changing your search filter or add a new team account.</div>';
         return;
       }
 
-      const body = allUsers.map((u) => {
+      const editSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+      const trashSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+
+      const makeSwitch = (u, key, checked) =>
+        '<button type="button" role="switch" class="switch" aria-checked="' + (checked ? 'true' : 'false') +
+        '" aria-label="Allow ' + key + ' for ' + escapeHtml(u.username) + '"' +
+        ' data-perm-user="' + escapeHtml(u.userId) + '" data-perm-key="' + key + '" ' +
+        (u.role === 'admin' ? 'disabled' : '') + '><span class="switch-thumb"></span></button>';
+
+      const body = filtered.map((u) => {
         const isAdmin = u.role === 'admin';
         const isSelf = currentUser && u.userId === currentUser.userId;
         const stClass = u.active ? 'st-departed' : 'st-disabled';
-        const disAttr = isAdmin ? 'disabled' : '';
         return '<tr>' +
-          '<td><strong>' + escapeHtml(u.name) + '</strong>' + (isSelf ? ' <span style="color:var(--muted);font-size:12px;">(you)</span>' : '') + '<div class="mono" style="font-size:11px;color:var(--muted);">@' + escapeHtml(u.username) + '</div></td>' +
-          '<td style="text-transform:capitalize;">' + escapeHtml(u.role) + '</td>' +
-          '<td class="text-center"><input type="checkbox" data-perm-user="' + escapeHtml(u.userId) + '" data-perm-key="entry" ' + ((isAdmin || u.permissions.entry) ? 'checked' : '') + ' ' + disAttr + ' /></td>' +
-          '<td class="text-center"><input type="checkbox" data-perm-user="' + escapeHtml(u.userId) + '" data-perm-key="pack" ' + ((isAdmin || u.permissions.pack) ? 'checked' : '') + ' ' + disAttr + ' /></td>' +
-          '<td class="text-center"><input type="checkbox" data-perm-user="' + escapeHtml(u.userId) + '" data-perm-key="depart" ' + ((isAdmin || u.permissions.depart) ? 'checked' : '') + ' ' + disAttr + ' /></td>' +
+          '<td><div class="user-cell"><div class="avatar ' + (isAdmin ? 'avatar-admin' : 'avatar-user') + '">' + escapeHtml(getInitials(u.name)) + '</div><div style="min-width:0;"><div style="font-weight:600;color:var(--ink);">' + escapeHtml(u.name) + (isSelf ? ' <span style="font-weight:400;color:#94a3b8;">(you)</span>' : '') + '</div><div class="mono" style="font-size:11px;color:var(--muted);">@' + escapeHtml(u.username) + '</div></div></div></td>' +
+          '<td style="text-transform:capitalize;font-weight:500;color:var(--ink-2);">' + escapeHtml(u.role) + '</td>' +
+          '<td class="text-center">' + makeSwitch(u, 'entry', isAdmin || u.permissions.entry) + '</td>' +
+          '<td class="text-center">' + makeSwitch(u, 'pack', isAdmin || u.permissions.pack) + '</td>' +
+          '<td class="text-center">' + makeSwitch(u, 'depart', isAdmin || u.permissions.depart) + '</td>' +
           '<td class="' + stClass + '">' + (u.active ? 'Active' : 'Disabled') + '</td>' +
           '<td class="text-right" style="white-space:nowrap;">' +
-            '<button type="button" class="btn btn-outline btn-sm" data-edit-user="' + escapeHtml(u.userId) + '">Edit</button> ' +
-            '<button type="button" class="btn btn-danger-outline btn-sm" data-del-user="' + escapeHtml(u.userId) + '" ' + (isSelf ? 'disabled' : '') + '>Delete</button>' +
+            '<div style="display:inline-flex;gap:6px;">' +
+              '<button type="button" class="btn btn-outline btn-xs" data-edit-user="' + escapeHtml(u.userId) + '">' + editSvg + ' Edit</button>' +
+              '<button type="button" class="btn btn-danger-outline btn-xs" data-del-user="' + escapeHtml(u.userId) + '" ' + (isSelf ? 'disabled' : '') + '>' + trashSvg + ' Delete</button>' +
+            '</div>' +
           '</td>' +
         '</tr>';
       }).join('');
 
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
-        '<th>User</th><th>Role</th><th class="text-center">Entry</th><th class="text-center">Pack</th><th class="text-center">Depart</th><th>Status</th><th class="text-right">Actions</th>' +
+        '<th>User</th><th>Role</th><th class="text-center">Orphan Entry</th><th class="text-center">Pack Orphan</th><th class="text-center">Depart Orphan</th><th>Status</th><th class="text-right">Actions</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
 
       box.querySelectorAll('[data-edit-user]').forEach((btn) => {
@@ -1399,14 +1837,17 @@
           if (found) openDeleteUserModal(found);
         });
       });
-      box.querySelectorAll('[data-perm-user]').forEach((cb) => {
-        cb.addEventListener('change', function () {
-          const id = cb.getAttribute('data-perm-user');
-          const key = cb.getAttribute('data-perm-key');
+      box.querySelectorAll('[data-perm-user]').forEach((sw) => {
+        sw.addEventListener('click', function () {
+          const id = sw.getAttribute('data-perm-user');
+          const key = sw.getAttribute('data-perm-key');
           const found = allUsers.find((x) => x.userId === id);
-          if (!found || found.role === 'admin') return;
+          if (!found || found.role === 'admin' || sw.disabled) return;
+          const prev = sw.getAttribute('aria-checked') === 'true';
+          const next = !prev;
+          sw.setAttribute('aria-checked', next ? 'true' : 'false');
           const nextPerms = Object.assign({}, found.permissions);
-          nextPerms[key] = cb.checked;
+          nextPerms[key] = next;
           apiPost({
             action: 'user_save',
             user: {
@@ -1423,7 +1864,7 @@
             }
             showToast('Updated permissions for ' + found.name + '.');
           }).catch((err) => {
-            cb.checked = !cb.checked;
+            sw.setAttribute('aria-checked', prev ? 'true' : 'false');
             showToast(err.message || 'Could not update permission.', true);
           });
         });
@@ -1433,25 +1874,26 @@
     function syncRolePermVisibility() {
       const isAdmin = document.getElementById('u-role').value === 'admin';
       document.getElementById('u-perms-box').classList.toggle('hidden', isAdmin);
+      document.getElementById('u-admin-note').classList.toggle('hidden', !isAdmin);
     }
 
     function openUserModal(user) {
       document.getElementById('u-form-error').classList.add('hidden');
-      document.getElementById('user-modal-title').textContent = user ? 'Edit @' + user.username : 'Add User';
+      document.getElementById('user-modal-title').textContent = user ? 'Edit @' + user.username : 'Add New User';
       document.getElementById('u-id').value = user ? user.userId : '';
       document.getElementById('u-username').value = user ? user.username : '';
       document.getElementById('u-name').value = user ? user.name : '';
       document.getElementById('u-password').value = '';
-      document.getElementById('u-password-label').textContent = user ? 'Reset Password (blank to keep current)' : 'Password';
+      document.getElementById('u-password-label').textContent = user ? 'Reset Password (leave blank to keep current)' : 'Password';
       document.getElementById('u-password').required = !user;
       document.getElementById('u-role').value = user ? user.role : 'user';
       document.getElementById('u-status').value = (!user || user.active) ? 'active' : 'disabled';
       const isSelf = user && currentUser && user.userId === currentUser.userId;
       document.getElementById('u-role').disabled = Boolean(isSelf);
       document.getElementById('u-status').disabled = Boolean(isSelf);
-      document.getElementById('u-perm-entry').checked = user ? Boolean(user.permissions.entry) : true;
-      document.getElementById('u-perm-pack').checked = user ? Boolean(user.permissions.pack) : false;
-      document.getElementById('u-perm-depart').checked = user ? Boolean(user.permissions.depart) : false;
+      setSwitchState('u-perm-entry', user ? Boolean(user.permissions.entry) : true, false);
+      setSwitchState('u-perm-pack', user ? Boolean(user.permissions.pack) : false, false);
+      setSwitchState('u-perm-depart', user ? Boolean(user.permissions.depart) : false, false);
       syncRolePermVisibility();
       document.getElementById('user-modal').classList.add('open');
     }
@@ -1476,9 +1918,9 @@
         permissions: role === 'admin'
           ? { entry: true, pack: true, depart: true }
           : {
-              entry: document.getElementById('u-perm-entry').checked,
-              pack: document.getElementById('u-perm-pack').checked,
-              depart: document.getElementById('u-perm-depart').checked,
+              entry: getSwitchState('u-perm-entry'),
+              pack: getSwitchState('u-perm-pack'),
+              depart: getSwitchState('u-perm-depart'),
             },
         active: document.getElementById('u-status').value === 'active',
       };
@@ -1493,7 +1935,8 @@
             : allUsers.concat([json.user]);
           if (currentUser && currentUser.userId === json.user.userId) {
             currentUser = json.user;
-            document.getElementById('signed-user-label').textContent = currentUser.name + ' (Admin)';
+            document.getElementById('sidebar-avatar').textContent = getInitials(currentUser.name);
+            document.getElementById('signed-user-label').textContent = currentUser.name;
           }
         }
         renderUsersTable();
@@ -1549,21 +1992,32 @@
       currentPhotoBase64 = dataUrl;
       currentPhotoMime = mime || 'image/jpeg';
       const img = document.getElementById('photo-preview');
+      const wrap = document.getElementById('photo-preview-wrap');
+      const emptyUi = document.getElementById('photo-empty-ui');
+      const label = document.getElementById('photo-label');
       img.src = dataUrl;
-      img.classList.remove('hidden');
-      document.getElementById('btn-clear-photo').classList.remove('hidden');
-      document.getElementById('photo-hint').textContent = 'Photo ready.';
+      wrap.classList.remove('hidden');
+      emptyUi.classList.add('hidden');
+      if (label) {
+        const kb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
+        label.textContent = 'Photo ready · ' + kb + ' KB';
+      }
     }
 
     function clearPhoto() {
       currentPhotoBase64 = '';
       const img = document.getElementById('photo-preview');
+      const wrap = document.getElementById('photo-preview-wrap');
+      const emptyUi = document.getElementById('photo-empty-ui');
       img.src = '';
-      img.classList.add('hidden');
-      document.getElementById('btn-clear-photo').classList.add('hidden');
+      wrap.classList.add('hidden');
+      emptyUi.classList.remove('hidden');
       document.getElementById('file-input').value = '';
       document.getElementById('gallery-input').value = '';
-      document.getElementById('photo-hint').innerHTML = 'Click Take Pic to open the live camera (works on laptops &amp; phones), drag &amp; drop, or press <strong>Ctrl+V</strong> to paste.';
+      const hint = document.getElementById('photo-hint');
+      if (hint) {
+        hint.innerHTML = 'Click Take Pic for live camera, drag &amp; drop, or press <strong>Ctrl+V</strong> to paste.';
+      }
     }
 
     function triggerGalleryPick() {
@@ -1758,6 +2212,57 @@
       }
     }
 
+    function renderDriveLink(url, label) {
+      if (!isSafeUrl(url)) return '<span style="color:#cbd5e1;">&mdash;</span>';
+      return '<a class="drive-link" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' +
+        escapeHtml(label || 'View') +
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>' +
+        '</a>';
+    }
+
+    function renderRecentEntries() {
+      const countEl = document.getElementById('recent-entries-count');
+      const listEl = document.getElementById('recent-entries-list');
+      if (!listEl) return;
+      if (countEl) countEl.textContent = allRows.length + ' total';
+
+      const recent = allRows.slice(0, 6);
+      if (!recent.length) {
+        listEl.innerHTML = '<div class="empty"><strong>No entries logged yet</strong>Saved orphans appear here instantly.</div>';
+        return;
+      }
+
+      const items = recent.map((r) => {
+        const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
+        const thumb = isSafeUrl(r.photoUrl)
+          ? '<a class="feed-thumb" href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener" title="Open Drive photo">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>' +
+            '</a>'
+          : '<div class="feed-thumb" aria-hidden="true">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>' +
+            '</div>';
+        return '<li class="feed-item">' +
+          thumb +
+          '<div class="feed-body">' +
+          '<div class="feed-top">' +
+          '<span class="feed-tid mono">' + escapeHtml(r.tid) + '</span>' +
+          '<span class="' + stClass + '" style="font-size:12px;">' + escapeHtml(r.status) + '</span>' +
+          '</div>' +
+          '<div class="feed-item-name">' + escapeHtml(r.item) + '</div>' +
+          '<div class="feed-meta">' +
+          '<span class="mono">' + escapeHtml(r.fc) + '</span>' +
+          '<span>&middot;</span>' +
+          '<span>' + escapeHtml(r.category) + '</span>' +
+          '<span>&middot;</span>' +
+          '<span class="mono">Qty ' + (Number(r.qty) || 1) + '</span>' +
+          '</div>' +
+          '</div>' +
+          '</li>';
+      }).join('');
+
+      listEl.innerHTML = '<ul class="feed-list">' + items + '</ul>';
+    }
+
     function resetEntryForm() {
       document.getElementById('fc').value = 'JPX2';
       document.getElementById('tid').value = '';
@@ -1785,7 +2290,10 @@
             const idx = allRows.findIndex((r) => r.recordId === job.recordId);
             if (idx > -1) allRows[idx] = res.record;
             saveCachedRows();
+            updateNavCounts();
             renderDashboard();
+            renderRecentEntries();
+            renderPackTable();
           }
           showToast('Saved ' + job.tid + '.');
         } catch (err) {
@@ -1836,7 +2344,11 @@
         loggedBy: loggedBy,
       });
       saveCachedRows();
+      updateNavCounts();
       renderDashboard();
+      renderRecentEntries();
+      renderPackTable();
+      renderDepartTable();
       resetEntryForm();
       showToast('Added ' + tid + ' — saving...');
 
@@ -1857,8 +2369,32 @@
 
     // PACK & DEPART
     function updateSelectedCounts() {
-      document.getElementById('pack-count').textContent = String(selectedPackIds.size);
-      document.getElementById('depart-count').textContent = String(selectedDepartIds.size);
+      const packCount = selectedPackIds.size;
+      const departCount = selectedDepartIds.size;
+      document.getElementById('pack-count').textContent = String(packCount);
+      document.getElementById('depart-count').textContent = String(departCount);
+
+      const meta = document.getElementById('pack-selected-meta');
+      const top = document.getElementById('pack-selected-top');
+      if (meta) meta.classList.toggle('hidden', packCount === 0);
+      if (top) top.textContent = String(packCount);
+
+      const summary = document.getElementById('pack-qty-summary');
+      if (summary) {
+        if (packCount > 0) {
+          let totalQty = 0;
+          allRows.forEach((r) => {
+            if (selectedPackIds.has(r.recordId) && r.status === 'Logged') {
+              totalQty += (Number(r.qty) || 1);
+            }
+          });
+          summary.textContent = packCount + ' item' + (packCount === 1 ? '' : 's') + ' selected (' + totalQty + ' total qty) ready to pack.';
+          summary.classList.remove('hidden');
+        } else {
+          summary.textContent = '';
+          summary.classList.add('hidden');
+        }
+      }
     }
 
     function handlePackScanEnter(e) {
@@ -1883,35 +2419,67 @@
         !q || r.tid.toLowerCase().includes(q) || r.item.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
       ));
 
+      updateSelectedCounts();
+
       if (!rows.length) {
-        box.innerHTML = '<div class="empty">No logged orphans ready to pack.</div>';
+        box.innerHTML = '<div class="empty"><strong>No logged orphans ready to pack</strong>Log a new item in Orphan Entry or adjust your filter.</div>';
         return;
       }
 
+      const allSelected = rows.every((r) => selectedPackIds.has(r.recordId));
       const body = rows.map((r) => {
-        const checked = selectedPackIds.has(r.recordId) ? 'checked' : '';
-        const photo = isSafeUrl(r.photoUrl) ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
-        return '<tr>' +
-          '<td><input type="checkbox" data-pack-id="' + escapeHtml(r.recordId) + '" ' + checked + ' /></td>' +
-          '<td class="mono">' + escapeHtml(r.tid) + '</td>' +
-          '<td class="mono">' + escapeHtml(r.fc) + '</td>' +
-          '<td>' + escapeHtml(r.category) + '</td>' +
-          '<td>' + escapeHtml(r.item) + '</td>' +
-          '<td class="mono text-right">' + (Number(r.qty) || 1) + '</td>' +
-          '<td>' + photo + '</td>' +
-          '<td class="mono">' + escapeHtml(r.timestamp) + '</td>' +
+        const isSel = selectedPackIds.has(r.recordId);
+        return '<tr class="row-click' + (isSel ? ' row-selected' : '') + '" data-pack-row="' + escapeHtml(r.recordId) + '">' +
+          '<td><input type="checkbox" data-pack-id="' + escapeHtml(r.recordId) + '" ' + (isSel ? 'checked' : '') + ' aria-label="Select ' + escapeHtml(r.tid) + '" /></td>' +
+          '<td class="mono" style="font-weight:600;color:var(--ink);">' + escapeHtml(r.tid) + '</td>' +
+          '<td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td>' +
+          '<td style="color:var(--ink-2);">' + escapeHtml(r.category) + '</td>' +
+          '<td class="cell-truncate" style="color:var(--ink-2);" title="' + escapeHtml(r.item) + '">' + escapeHtml(r.item) + '</td>' +
+          '<td class="mono text-right" style="font-weight:600;">' + (Number(r.qty) || 1) + '</td>' +
+          '<td>' + renderDriveLink(r.photoUrl, 'View') + '</td>' +
+          '<td class="mono" style="font-size:12px;color:var(--muted);white-space:nowrap;">' + escapeHtml(r.timestamp) + '</td>' +
           '</tr>';
       }).join('');
 
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
-        '<th>Select</th><th>TID</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Logged</th>' +
+        '<th style="width:42px;"><input type="checkbox" id="pack-select-all" ' + (allSelected ? 'checked' : '') + ' aria-label="Select all visible items" /></th>' +
+        '<th>TID</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Logged</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
+
+      const selectAllEl = document.getElementById('pack-select-all');
+      if (selectAllEl) {
+        selectAllEl.addEventListener('change', function () {
+          rows.forEach((r) => {
+            if (selectAllEl.checked) selectedPackIds.add(r.recordId);
+            else selectedPackIds.delete(r.recordId);
+          });
+          updateSelectedCounts();
+          renderPackTable();
+        });
+      }
 
       box.querySelectorAll('[data-pack-id]').forEach((cb) => {
         cb.addEventListener('change', function () {
           const id = cb.getAttribute('data-pack-id');
           if (cb.checked) selectedPackIds.add(id); else selectedPackIds.delete(id);
+          const tr = cb.closest('tr');
+          if (tr) tr.classList.toggle('row-selected', cb.checked);
           updateSelectedCounts();
+          if (selectAllEl) selectAllEl.checked = rows.every((r) => selectedPackIds.has(r.recordId));
+        });
+      });
+
+      box.querySelectorAll('[data-pack-row]').forEach((tr) => {
+        tr.addEventListener('click', function (ev) {
+          if (ev.target.closest('input, a, button')) return;
+          const id = tr.getAttribute('data-pack-row');
+          if (selectedPackIds.has(id)) selectedPackIds.delete(id); else selectedPackIds.add(id);
+          const cb = tr.querySelector('[data-pack-id]');
+          const checked = selectedPackIds.has(id);
+          if (cb) cb.checked = checked;
+          tr.classList.toggle('row-selected', checked);
+          updateSelectedCounts();
+          if (selectAllEl) selectAllEl.checked = rows.every((r) => selectedPackIds.has(r.recordId));
         });
       });
     }
@@ -1934,9 +2502,11 @@
       selectedPackIds.clear();
       document.getElementById('pack-id').value = '';
       updateSelectedCounts();
+      updateNavCounts();
       renderPackTable();
       renderDepartTable();
       renderDashboard();
+      renderRecentEntries();
       showToast('Packed ' + ids.length + ' item(s) into ' + packId + ' — syncing...');
 
       apiPost({ action: 'pack', recordIds: ids, packId: packId, packedBy: packedBy })
@@ -1952,9 +2522,15 @@
       ['Packed', 'Departed', 'All'].forEach((f) => {
         document.getElementById('sub-' + f).classList.toggle('active', f === filter);
       });
-      document.getElementById('btn-depart-submit').classList.toggle('hidden', filter !== 'Packed');
-      document.getElementById('manifest-no').parentElement.classList.toggle('hidden', filter !== 'Packed');
-      document.getElementById('destination').parentElement.classList.toggle('hidden', filter !== 'Packed');
+      const showDispatch = filter === 'Packed';
+      ['wrap-manifest', 'wrap-destination', 'wrap-departed-by', 'wrap-depart-btn'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !showDispatch);
+      });
+      const grid = document.getElementById('depart-dispatch-grid');
+      if (grid) {
+        grid.style.gridTemplateColumns = showDispatch ? '' : 'minmax(0, 360px)';
+      }
       renderDepartTable();
     }
 
@@ -1968,42 +2544,83 @@
       });
 
       if (!rows.length) {
-        box.innerHTML = '<div class="empty">No matching records found.</div>';
+        const msg = departFilter === 'Packed'
+          ? '<strong>No packed boxes waiting to depart</strong>Pack logged orphans first to dispatch them here.'
+          : '<strong>No matching records found</strong>Try clearing the search filter.';
+        box.innerHTML = '<div class="empty">' + msg + '</div>';
         return;
       }
 
+      const showSel = departFilter === 'Packed';
+      const allSelected = showSel && rows.every((r) => selectedDepartIds.has(r.recordId));
       const body = rows.map((r) => {
-        const selectCell = departFilter === 'Packed'
-          ? '<td><input type="checkbox" data-depart-id="' + escapeHtml(r.recordId) + '" ' + (selectedDepartIds.has(r.recordId) ? 'checked' : '') + ' /></td>'
+        const isSel = showSel && selectedDepartIds.has(r.recordId);
+        const selectCell = showSel
+          ? '<td><input type="checkbox" data-depart-id="' + escapeHtml(r.recordId) + '" ' + (isSel ? 'checked' : '') + ' aria-label="Select ' + escapeHtml(r.tid) + '" /></td>'
           : '';
         const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
-        const info = departFilter === 'Packed' ? escapeHtml(r.packedBy || '-') : escapeHtml(r.manifestNo ? (r.manifestNo + (r.destination ? ' · ' + r.destination : '')) : '-');
-        const photo = isSafeUrl(r.photoUrl) ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
-        return '<tr>' + selectCell +
-          '<td class="mono">' + escapeHtml(r.packId || '-') + '</td>' +
-          '<td class="mono">' + escapeHtml(r.tid) + '</td>' +
-          '<td>' + escapeHtml(r.item) + '</td>' +
-          '<td class="mono text-right">' + (Number(r.qty) || 1) + '</td>' +
+        const info = showSel
+          ? escapeHtml(r.packedBy || '—')
+          : escapeHtml(r.manifestNo ? (r.manifestNo + (r.destination ? ' · ' + r.destination : '')) : '—');
+        return '<tr' + (showSel ? ' class="row-click' + (isSel ? ' row-selected' : '') + '" data-depart-row="' + escapeHtml(r.recordId) + '"' : '') + '>' +
+          selectCell +
+          '<td class="mono" style="font-weight:600;color:var(--ink);">' + escapeHtml(r.packId || '—') + '</td>' +
+          '<td class="mono" style="color:var(--ink-2);">' + escapeHtml(r.tid) + '</td>' +
+          '<td class="cell-truncate" style="color:var(--ink-2);" title="' + escapeHtml(r.item) + '">' + escapeHtml(r.item) + '</td>' +
+          '<td class="mono text-right" style="font-weight:600;">' + (Number(r.qty) || 1) + '</td>' +
           '<td class="' + stClass + '">' + escapeHtml(r.status) + '</td>' +
-          '<td>' + info + '</td>' +
-          '<td>' + photo + '</td>' +
-          '<td class="mono">' + escapeHtml(r.departedAt || r.packedAt || r.timestamp) + '</td>' +
+          '<td style="color:var(--muted);font-size:12px;">' + info + '</td>' +
+          '<td>' + renderDriveLink(r.photoUrl, 'View') + '</td>' +
+          '<td class="mono" style="font-size:12px;color:var(--muted);white-space:nowrap;">' + escapeHtml(r.departedAt || r.packedAt || r.timestamp) + '</td>' +
           '</tr>';
       }).join('');
 
-      const selHead = departFilter === 'Packed' ? '<th>Select</th>' : '';
-      const infoHead = departFilter === 'Packed' ? 'Packed By' : 'Manifest / Destination';
+      const selHead = showSel
+        ? '<th style="width:42px;"><input type="checkbox" id="depart-select-all" ' + (allSelected ? 'checked' : '') + ' aria-label="Select all visible items" /></th>'
+        : '';
+      const infoHead = showSel ? 'Packed By' : 'Manifest / Destination';
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' + selHead +
         '<th>Box ID</th><th>TID</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>' + infoHead + '</th><th>Photo</th><th>Updated</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
 
-      box.querySelectorAll('[data-depart-id]').forEach((cb) => {
-        cb.addEventListener('change', function () {
-          const id = cb.getAttribute('data-depart-id');
-          if (cb.checked) selectedDepartIds.add(id); else selectedDepartIds.delete(id);
-          updateSelectedCounts();
+      if (showSel) {
+        const selectAllEl = document.getElementById('depart-select-all');
+        if (selectAllEl) {
+          selectAllEl.addEventListener('change', function () {
+            rows.forEach((r) => {
+              if (selectAllEl.checked) selectedDepartIds.add(r.recordId);
+              else selectedDepartIds.delete(r.recordId);
+            });
+            updateSelectedCounts();
+            renderDepartTable();
+          });
+        }
+
+        box.querySelectorAll('[data-depart-id]').forEach((cb) => {
+          cb.addEventListener('change', function () {
+            const id = cb.getAttribute('data-depart-id');
+            if (cb.checked) selectedDepartIds.add(id); else selectedDepartIds.delete(id);
+            const tr = cb.closest('tr');
+            if (tr) tr.classList.toggle('row-selected', cb.checked);
+            updateSelectedCounts();
+            if (selectAllEl) selectAllEl.checked = rows.every((r) => selectedDepartIds.has(r.recordId));
+          });
         });
-      });
+
+        box.querySelectorAll('[data-depart-row]').forEach((tr) => {
+          tr.addEventListener('click', function (ev) {
+            if (ev.target.closest('input, a, button')) return;
+            const id = tr.getAttribute('data-depart-row');
+            if (selectedDepartIds.has(id)) selectedDepartIds.delete(id); else selectedDepartIds.add(id);
+            const cb = tr.querySelector('[data-depart-id]');
+            const checked = selectedDepartIds.has(id);
+            if (cb) cb.checked = checked;
+            tr.classList.toggle('row-selected', checked);
+            updateSelectedCounts();
+            if (selectAllEl) selectAllEl.checked = rows.every((r) => selectedDepartIds.has(r.recordId));
+          });
+        });
+      }
     }
 
     function submitDepart() {
@@ -2025,8 +2642,10 @@
       selectedDepartIds.clear();
       document.getElementById('manifest-no').value = '';
       updateSelectedCounts();
+      updateNavCounts();
       renderDepartTable();
       renderDashboard();
+      renderRecentEntries();
       showToast('Departed ' + ids.length + ' item(s) on ' + manifestNo + ' — syncing...');
 
       apiPost({ action: 'depart', recordIds: ids, manifestNo: manifestNo, destination: destination, departedBy: departedBy })
