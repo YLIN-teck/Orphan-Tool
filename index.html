@@ -836,6 +836,11 @@
                       <input id="item" type="text" placeholder="Product title, color, size, or SKU description" required />
                     </div>
 
+                    <div id="wrap-reason" class="hidden">
+                      <label for="reason">Reason (Remarks)</label>
+                      <input id="reason" type="text" placeholder="e.g. Damaged, expired, leaked, missing parts, unsellable" style="border-color:#fecaca;" />
+                    </div>
+
                     <div>
                       <label>Take Pic</label>
                       <div id="photo-drop" class="photo-box">
@@ -869,6 +874,11 @@
                         <input id="file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFilePick(event)" />
                         <input id="gallery-input" type="file" accept="image/*" class="hidden" onchange="handleFilePick(event)" />
                       </div>
+                    </div>
+
+                    <div>
+                      <label for="tote-id">Scan Tote</label>
+                      <input id="tote-id" type="text" class="mono" placeholder="Scan or type Tote ID" />
                     </div>
                   </div>
 
@@ -1312,6 +1322,10 @@
         saveBtn.classList.toggle('btn-danger', isDispose);
         saveBtn.classList.toggle('btn-primary', !isDispose);
       }
+      const reasonWrap = document.getElementById('wrap-reason');
+      const reasonInput = document.getElementById('reason');
+      if (reasonWrap) reasonWrap.classList.toggle('hidden', !isDispose);
+      if (reasonInput) reasonInput.required = isDispose;
     }
 
     function isSafeUrl(url) {
@@ -1750,13 +1764,15 @@
 
       const recent = allRows.slice(0, 10);
       const recentHtml = recent.length
-        ? '<div class="table-wrap"><table><thead><tr><th>TID</th><th>Type</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>Logged By</th><th>Timestamp</th><th class="text-right">Photo</th></tr></thead><tbody>' +
+        ? '<div class="table-wrap"><table><thead><tr><th>TID</th><th>Type</th><th>Tote</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>Logged By</th><th>Timestamp</th><th class="text-right">Photo</th></tr></thead><tbody>' +
           recent.map((r) => {
             const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
             const isDispose = r.entryType === 'Dispose';
             const typeHtml = '<td class="' + (isDispose ? 'st-dispose' : 'st-orphan') + '">' + (isDispose ? 'Dispose' : 'Orphan') + '</td>';
+            const toteHtml = '<td class="mono" style="color:var(--ink-2);">' + escapeHtml(r.toteId || '-') + '</td>';
+            const reasonHtml = r.reason ? '<div style="font-size:11px;color:var(--danger-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Reason: ' + escapeHtml(r.reason) + '</div>' : '';
             const photo = isSafeUrl(r.photoUrl) ? '<a class="drive-link" href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">Drive ' + extSvg + '</a>' : '<span style="color:#94a3b8;">-</span>';
-            return '<tr><td class="mono" style="font-weight:600;">' + escapeHtml(r.tid) + '</td>' + typeHtml + '<td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td><td style="color:var(--muted);">' + escapeHtml(r.category) + '</td><td class="cell-truncate">' + escapeHtml(r.item) + '</td><td class="mono text-right" style="font-weight:500;">' + (Number(r.qty) || 1) + '</td><td class="' + stClass + '">' + escapeHtml(r.status) + '</td><td style="color:var(--muted);">' + escapeHtml(r.loggedBy || '-') + '</td><td class="mono" style="color:var(--muted);white-space:nowrap;">' + escapeHtml(r.timestamp) + '</td><td class="text-right">' + photo + '</td></tr>';
+            return '<tr><td class="mono" style="font-weight:600;">' + escapeHtml(r.tid) + '</td>' + typeHtml + toteHtml + '<td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td><td style="color:var(--muted);">' + escapeHtml(r.category) + '</td><td class="cell-truncate"><div>' + escapeHtml(r.item) + '</div>' + reasonHtml + '</td><td class="mono text-right" style="font-weight:500;">' + (Number(r.qty) || 1) + '</td><td class="' + stClass + '">' + escapeHtml(r.status) + '</td><td style="color:var(--muted);">' + escapeHtml(r.loggedBy || '-') + '</td><td class="mono" style="color:var(--muted);white-space:nowrap;">' + escapeHtml(r.timestamp) + '</td><td class="text-right">' + photo + '</td></tr>';
           }).join('') +
           '</tbody></table></div>'
         : '<div class="empty"><strong>No orphan items logged yet</strong>Create your first entry to populate workflow metrics.</div>';
@@ -2307,8 +2323,10 @@
           '<span class="' + stClass + '" style="font-size:12px;">' + escapeHtml(r.status) + '</span>' +
           '</div>' +
           '<div class="feed-item-name">' + escapeHtml(r.item) + '</div>' +
+          (r.reason ? '<div style="font-size:11px;color:var(--danger-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;">Reason: ' + escapeHtml(r.reason) + '</div>' : '') +
           '<div class="feed-meta">' +
           '<span class="' + (r.entryType === 'Dispose' ? 'st-dispose' : 'st-orphan') + '">' + (r.entryType === 'Dispose' ? 'Dispose' : 'Orphan') + '</span>' +
+          (r.toteId ? '<span>&middot;</span><span class="mono" style="color:var(--ink-2);">Tote ' + escapeHtml(r.toteId) + '</span>' : '') +
           '<span>&middot;</span>' +
           '<span class="mono">' + escapeHtml(r.fc) + '</span>' +
           '<span>&middot;</span>' +
@@ -2329,6 +2347,8 @@
       document.getElementById('tid').value = '';
       document.getElementById('category').value = '';
       document.getElementById('item').value = '';
+      document.getElementById('reason').value = '';
+      document.getElementById('tote-id').value = '';
       document.getElementById('qty').value = '1';
       clearPhoto();
       document.getElementById('tid').focus();
@@ -2388,6 +2408,13 @@
       const tid = document.getElementById('tid').value.trim().toUpperCase();
       const category = document.getElementById('category').value;
       const item = document.getElementById('item').value.trim();
+      const reason = entryType === 'Dispose' ? document.getElementById('reason').value.trim() : '';
+      const toteId = document.getElementById('tote-id').value.trim().toUpperCase();
+      if (entryType === 'Dispose' && !reason) {
+        showToast('Please enter a reason / remarks for disposal.', true);
+        document.getElementById('reason').focus();
+        return;
+      }
       const qty = Math.max(1, parseInt(document.getElementById('qty').value, 10) || 1);
       const photoBase64 = currentPhotoBase64;
       const photoMimeType = currentPhotoMime;
@@ -2404,6 +2431,8 @@
         photoUrl: '',
         status: 'Logged',
         entryType: entryType,
+        toteId: toteId,
+        reason: reason,
         loggedBy: loggedBy,
       });
       saveCachedRows();
@@ -2425,6 +2454,8 @@
         item: item,
         qty: qty,
         entryType: entryType,
+        toteId: toteId,
+        reason: reason,
         photoBase64: photoBase64,
         photoMimeType: photoMimeType,
       });
@@ -2480,7 +2511,7 @@
       const box = document.getElementById('pack-table-container');
       const q = document.getElementById('pack-search').value.trim().toLowerCase();
       const rows = allRows.filter((r) => r.status === 'Logged' && (
-        !q || r.tid.toLowerCase().includes(q) || r.item.toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
+        !q || r.tid.toLowerCase().includes(q) || (r.toteId || '').toLowerCase().includes(q) || r.item.toLowerCase().includes(q) || (r.reason || '').toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
       ));
 
       updateSelectedCounts();
@@ -2494,13 +2525,15 @@
       const body = rows.map((r) => {
         const isSel = selectedPackIds.has(r.recordId);
         const isDispose = r.entryType === 'Dispose';
+        const reasonHtml = r.reason ? '<div style="font-size:11px;color:var(--danger-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Reason: ' + escapeHtml(r.reason) + '</div>' : '';
         return '<tr class="row-click' + (isSel ? ' row-selected' : '') + '" data-pack-row="' + escapeHtml(r.recordId) + '">' +
           '<td><input type="checkbox" data-pack-id="' + escapeHtml(r.recordId) + '" ' + (isSel ? 'checked' : '') + ' aria-label="Select ' + escapeHtml(r.tid) + '" /></td>' +
           '<td class="mono" style="font-weight:600;color:var(--ink);">' + escapeHtml(r.tid) + '</td>' +
           '<td class="' + (isDispose ? 'st-dispose' : 'st-orphan') + '">' + (isDispose ? 'Dispose' : 'Orphan') + '</td>' +
+          '<td class="mono" style="color:var(--ink-2);">' + escapeHtml(r.toteId || '-') + '</td>' +
           '<td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td>' +
           '<td style="color:var(--ink-2);">' + escapeHtml(r.category) + '</td>' +
-          '<td class="cell-truncate" style="color:var(--ink-2);" title="' + escapeHtml(r.item) + '">' + escapeHtml(r.item) + '</td>' +
+          '<td class="cell-truncate" style="color:var(--ink-2);" title="' + escapeHtml(r.item) + '"><div>' + escapeHtml(r.item) + '</div>' + reasonHtml + '</td>' +
           '<td class="mono text-right" style="font-weight:600;">' + (Number(r.qty) || 1) + '</td>' +
           '<td>' + renderDriveLink(r.photoUrl, 'View') + '</td>' +
           '<td class="mono" style="font-size:12px;color:var(--muted);white-space:nowrap;">' + escapeHtml(r.timestamp) + '</td>' +
@@ -2509,7 +2542,7 @@
 
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
         '<th style="width:42px;"><input type="checkbox" id="pack-select-all" ' + (allSelected ? 'checked' : '') + ' aria-label="Select all visible items" /></th>' +
-        '<th>TID</th><th>Type</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Logged</th>' +
+        '<th>TID</th><th>Type</th><th>Tote</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Logged</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
 
       const selectAllEl = document.getElementById('pack-select-all');
@@ -2606,7 +2639,7 @@
       const rows = allRows.filter((r) => {
         if (departFilter !== 'All' && r.status !== departFilter) return false;
         if (!q) return true;
-        return (r.packId || '').toLowerCase().includes(q) || r.tid.toLowerCase().includes(q) || r.item.toLowerCase().includes(q) || (r.manifestNo || '').toLowerCase().includes(q);
+        return (r.packId || '').toLowerCase().includes(q) || (r.toteId || '').toLowerCase().includes(q) || r.tid.toLowerCase().includes(q) || r.item.toLowerCase().includes(q) || (r.reason || '').toLowerCase().includes(q) || (r.manifestNo || '').toLowerCase().includes(q);
       });
 
       if (!rows.length) {
@@ -2626,6 +2659,7 @@
           : '';
         const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
         const isDispose = r.entryType === 'Dispose';
+        const reasonHtml = r.reason ? '<div style="font-size:11px;color:var(--danger-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Reason: ' + escapeHtml(r.reason) + '</div>' : '';
         const info = showSel
           ? escapeHtml(r.packedBy || '—')
           : escapeHtml(r.manifestNo ? (r.manifestNo + (r.destination ? ' · ' + r.destination : '')) : '—');
@@ -2634,7 +2668,8 @@
           '<td class="mono" style="font-weight:600;color:var(--ink);">' + escapeHtml(r.packId || '—') + '</td>' +
           '<td class="mono" style="color:var(--ink-2);">' + escapeHtml(r.tid) + '</td>' +
           '<td class="' + (isDispose ? 'st-dispose' : 'st-orphan') + '">' + (isDispose ? 'Dispose' : 'Orphan') + '</td>' +
-          '<td class="cell-truncate" style="color:var(--ink-2);" title="' + escapeHtml(r.item) + '">' + escapeHtml(r.item) + '</td>' +
+          '<td class="mono" style="color:var(--ink-2);">' + escapeHtml(r.toteId || '-') + '</td>' +
+          '<td class="cell-truncate" style="color:var(--ink-2);" title="' + escapeHtml(r.item) + '"><div>' + escapeHtml(r.item) + '</div>' + reasonHtml + '</td>' +
           '<td class="mono text-right" style="font-weight:600;">' + (Number(r.qty) || 1) + '</td>' +
           '<td class="' + stClass + '">' + escapeHtml(r.status) + '</td>' +
           '<td style="color:var(--muted);font-size:12px;">' + info + '</td>' +
@@ -2648,7 +2683,7 @@
         : '';
       const infoHead = showSel ? 'Packed By' : 'Manifest / Destination';
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' + selHead +
-        '<th>Box ID</th><th>TID</th><th>Type</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>' + infoHead + '</th><th>Photo</th><th>Updated</th>' +
+        '<th>Box ID</th><th>TID</th><th>Type</th><th>Tote</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>' + infoHead + '</th><th>Photo</th><th>Updated</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
 
       if (showSel) {
@@ -2730,7 +2765,7 @@
         showToast('No records loaded yet.', true);
         return;
       }
-      const headers = ['Timestamp','Record ID','FC','TID','Category','Item','Qty','Photo URL','Status','Box / Pack ID','Packed By','Packed At','Manifest / Vehicle','Destination','Departed By','Departed At','Logged By','Entry Type'];
+      const headers = ['Timestamp','Record ID','FC','TID','Category','Item','Qty','Photo URL','Status','Box / Pack ID','Packed By','Packed At','Manifest / Vehicle','Destination','Departed By','Departed At','Logged By','Entry Type','Tote ID','Reason (Remarks)'];
       const esc = (v) => {
         const s = String(v == null ? '' : v);
         return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -2738,7 +2773,9 @@
       const lines = [headers.join(',')].concat(allRows.map((r) => [
         r.timestamp, r.recordId, r.fc, r.tid, r.category, r.item, r.qty, r.photoUrl, r.status,
         r.packId, r.packedBy, r.packedAt, r.manifestNo, r.destination, r.departedBy, r.departedAt, r.loggedBy,
-        r.entryType === 'Dispose' ? 'Dispose' : 'Orphan'
+        r.entryType === 'Dispose' ? 'Dispose' : 'Orphan',
+        r.toteId || '',
+        r.reason || ''
       ].map(esc).join(',')));
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
