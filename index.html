@@ -449,7 +449,26 @@
     .st-logged { color: var(--amber-text); font-weight: 600; white-space: nowrap; }
     .st-packed { color: var(--blue-text); font-weight: 600; white-space: nowrap; }
     .st-departed { color: var(--green-text); font-weight: 600; white-space: nowrap; }
+    .st-dispose { color: var(--danger-text); font-weight: 600; white-space: nowrap; }
+    .st-orphan { color: #475569; font-weight: 600; white-space: nowrap; }
     .st-disabled { color: #94a3b8; font-weight: 600; white-space: nowrap; }
+    .type-seg {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px; background: #f1f5f9; padding: 4px; border-radius: 8px;
+    }
+    .type-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; padding: 8px 12px; border: 0; border-radius: 6px;
+      background: transparent; color: #475569; font-family: inherit;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .type-btn:hover { color: var(--ink); }
+    .type-btn svg { width: 16px; height: 16px; color: #94a3b8; flex-shrink: 0; }
+    .type-btn.active-orphan { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+    .type-btn.active-orphan svg { color: #d97706; }
+    .type-btn.active-dispose { background: #fff; color: var(--danger-text); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
+    .type-btn.active-dispose svg { color: var(--danger); }
     .drive-link {
       display: inline-flex; align-items: center; gap: 4px;
       font-size: 12px; font-weight: 600; color: var(--blue-text); text-decoration: none;
@@ -759,6 +778,20 @@
 
                 <form id="entry-form" onsubmit="submitEntry(event)">
                   <div class="stack" style="gap:18px;">
+                    <div>
+                      <span id="entry-type-label" style="display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px;">Entry Type</span>
+                      <div class="type-seg" role="radiogroup" aria-labelledby="entry-type-label">
+                        <button type="button" role="radio" id="type-btn-orphan" class="type-btn active-orphan" aria-checked="true" onclick="setEntryType('Orphan')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+                          Orphan
+                        </button>
+                        <button type="button" role="radio" id="type-btn-dispose" class="type-btn" aria-checked="false" onclick="setEntryType('Dispose')">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          Dispose
+                        </button>
+                      </div>
+                    </div>
+
                     <div class="grid-2">
                       <div>
                         <label for="fc">FC</label>
@@ -844,7 +877,7 @@
                     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;">
                       <button type="button" id="btn-retry-queue" class="btn btn-outline hidden" onclick="retryFailedQueue()">Retry Failed</button>
                       <button type="button" class="btn btn-outline" onclick="resetEntryForm()">Reset</button>
-                      <button type="submit" id="btn-save" class="btn btn-primary" style="padding:8px 22px;">Save Entry</button>
+                      <button type="submit" id="btn-save" class="btn btn-primary" style="padding:8px 22px;">Save Orphan Entry</button>
                     </div>
                   </div>
                 </form>
@@ -1156,6 +1189,7 @@
 
     let currentPhotoBase64 = '';
     let currentPhotoMime = 'image/jpeg';
+    let selectedEntryType = 'Orphan';
     let stream = null;
     let facingMode = 'environment';
     let allRows = [];
@@ -1251,11 +1285,33 @@
       return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
     }
 
-    function makeRecordId() {
+    function makeRecordId(entryType) {
       const d = new Date();
       const p = (n) => String(n).padStart(2, '0');
       const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
-      return 'ORP-' + stamp + '-' + Math.floor(1000 + Math.random() * 9000);
+      const prefix = entryType === 'Dispose' ? 'DSP-' : 'ORP-';
+      return prefix + stamp + '-' + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function setEntryType(type) {
+      selectedEntryType = type === 'Dispose' ? 'Dispose' : 'Orphan';
+      const orphanBtn = document.getElementById('type-btn-orphan');
+      const disposeBtn = document.getElementById('type-btn-dispose');
+      const saveBtn = document.getElementById('btn-save');
+      const isDispose = selectedEntryType === 'Dispose';
+      if (orphanBtn) {
+        orphanBtn.classList.toggle('active-orphan', !isDispose);
+        orphanBtn.setAttribute('aria-checked', String(!isDispose));
+      }
+      if (disposeBtn) {
+        disposeBtn.classList.toggle('active-dispose', isDispose);
+        disposeBtn.setAttribute('aria-checked', String(isDispose));
+      }
+      if (saveBtn) {
+        saveBtn.textContent = isDispose ? 'Save Dispose Entry' : 'Save Orphan Entry';
+        saveBtn.classList.toggle('btn-danger', isDispose);
+        saveBtn.classList.toggle('btn-primary', !isDispose);
+      }
     }
 
     function isSafeUrl(url) {
@@ -1694,11 +1750,13 @@
 
       const recent = allRows.slice(0, 10);
       const recentHtml = recent.length
-        ? '<div class="table-wrap"><table><thead><tr><th>TID</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>Logged By</th><th>Timestamp</th><th class="text-right">Photo</th></tr></thead><tbody>' +
+        ? '<div class="table-wrap"><table><thead><tr><th>TID</th><th>Type</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>Logged By</th><th>Timestamp</th><th class="text-right">Photo</th></tr></thead><tbody>' +
           recent.map((r) => {
             const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
+            const isDispose = r.entryType === 'Dispose';
+            const typeHtml = '<td class="' + (isDispose ? 'st-dispose' : 'st-orphan') + '">' + (isDispose ? 'Dispose' : 'Orphan') + '</td>';
             const photo = isSafeUrl(r.photoUrl) ? '<a class="drive-link" href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">Drive ' + extSvg + '</a>' : '<span style="color:#94a3b8;">-</span>';
-            return '<tr><td class="mono" style="font-weight:600;">' + escapeHtml(r.tid) + '</td><td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td><td style="color:var(--muted);">' + escapeHtml(r.category) + '</td><td class="cell-truncate">' + escapeHtml(r.item) + '</td><td class="mono text-right" style="font-weight:500;">' + (Number(r.qty) || 1) + '</td><td class="' + stClass + '">' + escapeHtml(r.status) + '</td><td style="color:var(--muted);">' + escapeHtml(r.loggedBy || '-') + '</td><td class="mono" style="color:var(--muted);white-space:nowrap;">' + escapeHtml(r.timestamp) + '</td><td class="text-right">' + photo + '</td></tr>';
+            return '<tr><td class="mono" style="font-weight:600;">' + escapeHtml(r.tid) + '</td>' + typeHtml + '<td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td><td style="color:var(--muted);">' + escapeHtml(r.category) + '</td><td class="cell-truncate">' + escapeHtml(r.item) + '</td><td class="mono text-right" style="font-weight:500;">' + (Number(r.qty) || 1) + '</td><td class="' + stClass + '">' + escapeHtml(r.status) + '</td><td style="color:var(--muted);">' + escapeHtml(r.loggedBy || '-') + '</td><td class="mono" style="color:var(--muted);white-space:nowrap;">' + escapeHtml(r.timestamp) + '</td><td class="text-right">' + photo + '</td></tr>';
           }).join('') +
           '</tbody></table></div>'
         : '<div class="empty"><strong>No orphan items logged yet</strong>Create your first entry to populate workflow metrics.</div>';
@@ -2250,6 +2308,8 @@
           '</div>' +
           '<div class="feed-item-name">' + escapeHtml(r.item) + '</div>' +
           '<div class="feed-meta">' +
+          '<span class="' + (r.entryType === 'Dispose' ? 'st-dispose' : 'st-orphan') + '">' + (r.entryType === 'Dispose' ? 'Dispose' : 'Orphan') + '</span>' +
+          '<span>&middot;</span>' +
           '<span class="mono">' + escapeHtml(r.fc) + '</span>' +
           '<span>&middot;</span>' +
           '<span>' + escapeHtml(r.category) + '</span>' +
@@ -2264,6 +2324,7 @@
     }
 
     function resetEntryForm() {
+      setEntryType('Orphan');
       document.getElementById('fc').value = 'JPX2';
       document.getElementById('tid').value = '';
       document.getElementById('category').value = '';
@@ -2320,7 +2381,8 @@
         return;
       }
 
-      const recordId = makeRecordId();
+      const entryType = selectedEntryType === 'Dispose' ? 'Dispose' : 'Orphan';
+      const recordId = makeRecordId(entryType);
       const timestamp = formatNow();
       const fc = document.getElementById('fc').value.trim().toUpperCase();
       const tid = document.getElementById('tid').value.trim().toUpperCase();
@@ -2341,6 +2403,7 @@
         qty: qty,
         photoUrl: '',
         status: 'Logged',
+        entryType: entryType,
         loggedBy: loggedBy,
       });
       saveCachedRows();
@@ -2350,7 +2413,7 @@
       renderPackTable();
       renderDepartTable();
       resetEntryForm();
-      showToast('Added ' + tid + ' — saving...');
+      showToast('Added ' + tid + ' (' + entryType + ') — saving...');
 
       saveQueue.push({
         action: 'save',
@@ -2361,6 +2424,7 @@
         category: category,
         item: item,
         qty: qty,
+        entryType: entryType,
         photoBase64: photoBase64,
         photoMimeType: photoMimeType,
       });
@@ -2429,9 +2493,11 @@
       const allSelected = rows.every((r) => selectedPackIds.has(r.recordId));
       const body = rows.map((r) => {
         const isSel = selectedPackIds.has(r.recordId);
+        const isDispose = r.entryType === 'Dispose';
         return '<tr class="row-click' + (isSel ? ' row-selected' : '') + '" data-pack-row="' + escapeHtml(r.recordId) + '">' +
           '<td><input type="checkbox" data-pack-id="' + escapeHtml(r.recordId) + '" ' + (isSel ? 'checked' : '') + ' aria-label="Select ' + escapeHtml(r.tid) + '" /></td>' +
           '<td class="mono" style="font-weight:600;color:var(--ink);">' + escapeHtml(r.tid) + '</td>' +
+          '<td class="' + (isDispose ? 'st-dispose' : 'st-orphan') + '">' + (isDispose ? 'Dispose' : 'Orphan') + '</td>' +
           '<td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td>' +
           '<td style="color:var(--ink-2);">' + escapeHtml(r.category) + '</td>' +
           '<td class="cell-truncate" style="color:var(--ink-2);" title="' + escapeHtml(r.item) + '">' + escapeHtml(r.item) + '</td>' +
@@ -2443,7 +2509,7 @@
 
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
         '<th style="width:42px;"><input type="checkbox" id="pack-select-all" ' + (allSelected ? 'checked' : '') + ' aria-label="Select all visible items" /></th>' +
-        '<th>TID</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Logged</th>' +
+        '<th>TID</th><th>Type</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Logged</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
 
       const selectAllEl = document.getElementById('pack-select-all');
@@ -2559,6 +2625,7 @@
           ? '<td><input type="checkbox" data-depart-id="' + escapeHtml(r.recordId) + '" ' + (isSel ? 'checked' : '') + ' aria-label="Select ' + escapeHtml(r.tid) + '" /></td>'
           : '';
         const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
+        const isDispose = r.entryType === 'Dispose';
         const info = showSel
           ? escapeHtml(r.packedBy || '—')
           : escapeHtml(r.manifestNo ? (r.manifestNo + (r.destination ? ' · ' + r.destination : '')) : '—');
@@ -2566,6 +2633,7 @@
           selectCell +
           '<td class="mono" style="font-weight:600;color:var(--ink);">' + escapeHtml(r.packId || '—') + '</td>' +
           '<td class="mono" style="color:var(--ink-2);">' + escapeHtml(r.tid) + '</td>' +
+          '<td class="' + (isDispose ? 'st-dispose' : 'st-orphan') + '">' + (isDispose ? 'Dispose' : 'Orphan') + '</td>' +
           '<td class="cell-truncate" style="color:var(--ink-2);" title="' + escapeHtml(r.item) + '">' + escapeHtml(r.item) + '</td>' +
           '<td class="mono text-right" style="font-weight:600;">' + (Number(r.qty) || 1) + '</td>' +
           '<td class="' + stClass + '">' + escapeHtml(r.status) + '</td>' +
@@ -2580,7 +2648,7 @@
         : '';
       const infoHead = showSel ? 'Packed By' : 'Manifest / Destination';
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' + selHead +
-        '<th>Box ID</th><th>TID</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>' + infoHead + '</th><th>Photo</th><th>Updated</th>' +
+        '<th>Box ID</th><th>TID</th><th>Type</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>' + infoHead + '</th><th>Photo</th><th>Updated</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
 
       if (showSel) {
@@ -2662,14 +2730,15 @@
         showToast('No records loaded yet.', true);
         return;
       }
-      const headers = ['Timestamp','Record ID','FC','TID','Category','Item','Qty','Photo URL','Status','Box / Pack ID','Packed By','Packed At','Manifest / Vehicle','Destination','Departed By','Departed At','Logged By'];
+      const headers = ['Timestamp','Record ID','FC','TID','Category','Item','Qty','Photo URL','Status','Box / Pack ID','Packed By','Packed At','Manifest / Vehicle','Destination','Departed By','Departed At','Logged By','Entry Type'];
       const esc = (v) => {
         const s = String(v == null ? '' : v);
         return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
       };
       const lines = [headers.join(',')].concat(allRows.map((r) => [
         r.timestamp, r.recordId, r.fc, r.tid, r.category, r.item, r.qty, r.photoUrl, r.status,
-        r.packId, r.packedBy, r.packedAt, r.manifestNo, r.destination, r.departedBy, r.departedAt, r.loggedBy
+        r.packId, r.packedBy, r.packedAt, r.manifestNo, r.destination, r.departedBy, r.departedAt, r.loggedBy,
+        r.entryType === 'Dispose' ? 'Dispose' : 'Orphan'
       ].map(esc).join(',')));
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
