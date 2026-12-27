@@ -776,7 +776,7 @@
                   <p class="card-sub">All required fields must be completed before saving.</p>
                 </div>
 
-                <form id="entry-form" onsubmit="submitEntry(event)">
+                <form id="entry-form" onsubmit="submitEntry(event)" onkeydown="handleEntryFormKeyDown(event)">
                   <div class="stack" style="gap:18px;">
                     <div>
                       <span id="entry-type-label" style="display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:6px;">Entry Type</span>
@@ -832,11 +832,7 @@
                       </div>
                       <div>
                         <label for="qty">Qty</label>
-                        <div class="qty-row">
-                          <button type="button" class="qty-btn" onclick="adjustQty(-1)" aria-label="Decrease quantity">&minus;</button>
-                          <input id="qty" type="number" class="mono qty-input" min="1" value="1" required />
-                          <button type="button" class="qty-btn" onclick="adjustQty(1)" aria-label="Increase quantity">+</button>
-                        </div>
+                        <input id="qty" type="number" inputmode="numeric" class="mono" min="1" value="1" placeholder="1" style="font-weight:600;" required />
                       </div>
                     </div>
 
@@ -2061,9 +2057,33 @@
     }
 
     // ENTRY, CAMERA, FAST QUEUE
-    function adjustQty(delta) {
-      const el = document.getElementById('qty');
-      el.value = String(Math.max(1, (parseInt(el.value, 10) || 1) + delta));
+    // Prevent barcode scanner Enter suffix from auto-submitting; move to next field step-by-step.
+    function handleEntryFormKeyDown(e) {
+      if (e.key !== 'Enter') return;
+      const target = e.target;
+      if (!target) return;
+      const tag = target.tagName.toLowerCase();
+      if (tag !== 'input' && tag !== 'select') return;
+
+      e.preventDefault();
+      const form = document.getElementById('entry-form');
+      if (!form) return;
+      const ordered = Array.from(
+        form.querySelectorAll('input:not([type="hidden"]):not([type="file"]):not(:disabled), select:not(:disabled)')
+      ).filter(function (el) {
+        return el.offsetParent !== null;
+      });
+      const idx = ordered.indexOf(target);
+      if (idx > -1 && idx + 1 < ordered.length) {
+        const next = ordered[idx + 1];
+        next.focus();
+        if (next.tagName.toLowerCase() === 'input' && next.type !== 'checkbox') {
+          next.select();
+        }
+        return;
+      }
+      const saveBtn = document.getElementById('btn-save');
+      if (saveBtn) saveBtn.focus();
     }
 
     function suggestBoxId() {
