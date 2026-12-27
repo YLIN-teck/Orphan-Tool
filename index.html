@@ -32,6 +32,47 @@
       -webkit-font-smoothing: antialiased;
     }
     .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+    /* Login Screen */
+    .login-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+    .login-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fbbf24;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+    .login-err {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+    /* App Header */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -40,7 +81,7 @@
       z-index: 20;
     }
     .header-inner {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 12px 16px;
       display: flex;
@@ -50,10 +91,16 @@
       flex-wrap: wrap;
     }
     .brand {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.01em;
       white-space: nowrap;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-left: 8px;
     }
     .nav {
       display: flex;
@@ -69,7 +116,7 @@
       color: var(--muted);
       font-size: 13px;
       font-weight: 600;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 6px;
       cursor: pointer;
       white-space: nowrap;
@@ -86,23 +133,9 @@
       gap: 8px;
     }
     main {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 20px 16px 64px;
-    }
-    .setup-banner {
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #92400e;
-      border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 16px;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
     }
     .card {
       background: var(--surface);
@@ -116,10 +149,74 @@
       font-weight: 700;
       letter-spacing: -0.01em;
     }
+    h2 {
+      font-size: 14px;
+      margin: 0;
+      font-weight: 700;
+    }
     .subtitle {
       font-size: 13px;
       color: var(--muted);
       margin: 0 0 18px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      margin-top: 6px;
+      line-height: 1.1;
+    }
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    .bar-row { margin-top: 12px; }
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .bar-track {
+      height: 8px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
     }
     .grid {
       display: grid;
@@ -138,6 +235,7 @@
       margin-bottom: 6px;
     }
     input[type="text"],
+    input[type="password"],
     input[type="url"],
     input[type="number"],
     select {
@@ -195,6 +293,7 @@
     .btn-amber:hover { background: var(--accent-hover); }
     .btn-outline { background: var(--surface); border-color: #cbd5e1; color: var(--ink); }
     .btn-outline:hover { background: #f8fafc; }
+    .btn-danger { background: var(--danger); color: #fff; }
     .btn-danger-outline { background: var(--surface); border-color: #fecaca; color: var(--danger); }
     .photo-box {
       border: 1px dashed #cbd5e1;
@@ -269,9 +368,11 @@
     }
     tr:last-child td { border-bottom: 0; }
     .text-right { text-align: right; }
+    .text-center { text-align: center; }
     .st-logged { color: #b45309; font-weight: 600; }
     .st-packed { color: #1d4ed8; font-weight: 600; }
     .st-departed { color: #15803d; font-weight: 600; }
+    .st-disabled { color: #94a3b8; font-weight: 600; }
     .empty {
       text-align: center;
       color: var(--muted);
@@ -302,7 +403,23 @@
       color: var(--ink);
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
     }
-    .hidden { display: none !important; }
+    .perm-box {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+    .perm-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      margin: 6px 0 0;
+      cursor: pointer;
+    }
     .toast {
       position: fixed;
       bottom: 20px;
@@ -322,7 +439,6 @@
     }
     .toast.error { background: var(--danger); }
     .toast.show { display: block; }
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -347,6 +463,7 @@
       background: #ffffff;
       color: var(--ink);
       border-color: var(--border);
+      max-width: 460px;
     }
     .modal-head {
       padding: 12px 16px;
@@ -394,48 +511,97 @@
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">JPX2 Orphan Desk</div>
-      <nav class="nav" aria-label="Primary">
-        <button id="tab-entry" class="active" onclick="switchTab('entry')">Orphan Entry</button>
-        <button id="tab-pack" onclick="switchTab('pack')">Pack Orphan</button>
-        <button id="tab-depart" onclick="switchTab('depart')">Depart Orphan</button>
-      </nav>
-      <div class="head-actions">
-        <button type="button" class="btn btn-outline btn-sm" onclick="openSettings()">API URL</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="exportCsv()">Export CSV</button>
+  <!-- LOGIN VIEW (no API URL / Sheet ID shown here once configured) -->
+  <section id="view-login" class="login-shell">
+    <div class="login-card">
+      <div class="login-badge">JP</div>
+      <h1>JPX2 Orphan Desk</h1>
+      <p class="subtitle" style="margin-bottom:20px;">Sign in with your Admin or User account to continue.</p>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div style="margin-bottom:14px;">
+          <label for="login-username">Username</label>
+          <input id="login-username" type="text" autocomplete="username" placeholder="Enter username" required autofocus />
+        </div>
+        <div>
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Enter password" required />
+        </div>
+        <div id="login-error" class="login-err hidden" role="alert"></div>
+        <button type="submit" id="btn-login" class="btn btn-primary" style="width:100%;margin-top:16px;">Sign In</button>
+      </form>
+
+      <div id="first-time-setup" class="hidden" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);text-align:center;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="openSettings()">First-time API Setup</button>
       </div>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <div id="setup-banner" class="setup-banner hidden">
-      <span><strong>Connect your Google Sheet:</strong> Click <strong>API URL</strong> and paste your deployed Apps Script Web App <code>/exec</code> URL.</span>
-      <button type="button" class="btn btn-amber btn-sm" onclick="openSettings()">Set API URL</button>
-    </div>
+  <!-- AUTHENTICATED APP SHELL -->
+  <div id="app-shell" class="hidden">
+    <header>
+      <div class="header-inner">
+        <div class="brand">
+          JPX2 Orphan Desk
+          <span id="signed-user-label" class="brand-sub"></span>
+        </div>
+        <nav class="nav" aria-label="Primary">
+          <button id="tab-dashboard" class="hidden" onclick="switchTab('dashboard')">Dashboard</button>
+          <button id="tab-entry" class="hidden" onclick="switchTab('entry')">Orphan Entry</button>
+          <button id="tab-pack" class="hidden" onclick="switchTab('pack')">Pack Orphan</button>
+          <button id="tab-depart" class="hidden" onclick="switchTab('depart')">Depart Orphan</button>
+          <button id="tab-users" class="hidden" onclick="switchTab('users')">Users</button>
+        </nav>
+        <div class="head-actions">
+          <button type="button" id="btn-admin-api" class="btn btn-outline btn-sm hidden" onclick="openSettings()">API URL</button>
+          <button type="button" id="btn-export-csv" class="btn btn-outline btn-sm hidden" onclick="exportCsv()">Export CSV</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="handleLogout()">Sign Out</button>
+        </div>
+      </div>
+    </header>
 
-    <!-- ORPHAN ENTRY -->
-    <section id="view-entry" class="card">
-      <h1>Orphan Entry</h1>
-      <p class="subtitle">Saves directly to your Google Sheet and uploads item photos to Google Drive. Live webcam works directly in Chrome on laptops and phones.</p>
+    <main>
+      <section id="view-no-access" class="card hidden">
+        <h1>No Menus Assigned</h1>
+        <p class="subtitle" style="margin-bottom:0;">Your account does not currently have permission for any workflow menu. Please ask your Admin to enable access.</p>
+      </section>
 
-      <form id="entry-form" onsubmit="submitEntry(event)">
-        <div class="grid">
+      <!-- ADMIN DASHBOARD -->
+      <section id="view-dashboard" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
           <div>
-            <label for="fc">FC</label>
-            <input id="fc" type="text" class="mono" value="JPX2" required />
+            <h1>Admin Dashboard</h1>
+            <p class="subtitle" style="margin-bottom:0;">Overview of orphan inventory, category volume, and active user accounts.</p>
           </div>
-
-          <div>
-            <label for="tid">TID</label>
-            <input id="tid" type="text" class="mono" placeholder="Scan or enter TID" required autofocus />
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="refreshAllAdmin()">Refresh</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('users')">Manage Users</button>
           </div>
+        </div>
+        <div id="dashboard-content"></div>
+      </section>
 
-          <div>
-            <label for="category">Select Category</label>
-            <select id="category" required>
-              <option value="">Choose category</option>
+      <!-- ORPHAN ENTRY -->
+      <section id="view-entry" class="card hidden">
+        <h1>Orphan Entry</h1>
+        <p class="subtitle">Log orphan item details and attach a photo using the camera, drag &amp; drop, or Ctrl+V paste.</p>
+
+        <form id="entry-form" onsubmit="submitEntry(event)">
+          <div class="grid">
+            <div>
+              <label for="fc">FC</label>
+              <input id="fc" type="text" class="mono" value="JPX2" required />
+            </div>
+
+            <div>
+              <label for="tid">TID</label>
+              <input id="tid" type="text" class="mono" placeholder="Scan or enter TID" required />
+            </div>
+
+            <div>
+              <label for="category">Select Category</label>
+              <select id="category" required>
+                <option value="">Choose category</option>
                 <option value="Apparel & Footwear">Apparel & Footwear</option>
                 <option value="Electronics & Accessories">Electronics & Accessories</option>
                 <option value="Home & Kitchen">Home & Kitchen</option>
@@ -447,125 +613,141 @@
                 <option value="Automotive & Tools">Automotive & Tools</option>
                 <option value="Health & Household">Health & Household</option>
                 <option value="Other">Other</option>
-            </select>
+              </select>
+            </div>
+
+            <div>
+              <label for="qty">Qty</label>
+              <div class="qty-row">
+                <button type="button" onclick="adjustQty(-1)" aria-label="Decrease quantity">-</button>
+                <input id="qty" type="number" class="mono" min="1" value="1" required style="text-align:center;" />
+                <button type="button" onclick="adjustQty(1)" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+
+            <div class="full">
+              <label for="item">Item</label>
+              <input id="item" type="text" placeholder="Describe item name, color, size, or SKU" required />
+            </div>
+
+            <div class="full">
+              <label>Photo</label>
+              <div id="photo-drop" class="photo-box">
+                <img id="photo-preview" class="photo-preview hidden" alt="Captured orphan item" />
+                <div class="btn-row">
+                  <button type="button" class="btn btn-amber" onclick="openCamera()">Take Pic</button>
+                  <button type="button" class="btn btn-outline" onclick="triggerGalleryPick()">Choose Photo</button>
+                  <button type="button" id="btn-clear-photo" class="btn btn-danger-outline hidden" onclick="clearPhoto()">Remove</button>
+                </div>
+                <input id="file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFilePick(event)" />
+                <input id="gallery-input" type="file" accept="image/*" class="hidden" onchange="handleFilePick(event)" />
+                <div id="photo-hint" style="font-size:12px;color:var(--muted);margin-top:8px;">
+                  Click Take Pic to open the live camera (works on laptops &amp; phones), drag &amp; drop, or press <strong>Ctrl+V</strong> to paste.
+                </div>
+              </div>
+            </div>
           </div>
 
+          <div class="actions-end" style="align-items:center;justify-content:space-between;flex-wrap:wrap;">
+            <div id="sync-queue-status" style="font-size:12px;color:var(--muted);"></div>
+            <div style="display:flex;gap:10px;">
+              <button type="button" id="btn-retry-queue" class="btn btn-outline hidden" onclick="retryFailedQueue()">Retry Failed</button>
+              <button type="button" class="btn btn-outline" onclick="resetEntryForm()">Reset</button>
+              <button type="submit" id="btn-save" class="btn btn-primary">Save Entry</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- PACK ORPHAN -->
+      <section id="view-pack" class="card hidden">
+        <h1>Pack Orphan</h1>
+        <p class="subtitle">Select logged items and assign them to a Box / Pack ID.</p>
+
+        <div class="toolbar">
           <div>
-            <label for="qty">Qty</label>
-            <div class="qty-row">
-              <button type="button" onclick="adjustQty(-1)" aria-label="Decrease quantity">-</button>
-              <input id="qty" type="number" class="mono" min="1" value="1" required style="text-align:center;" />
-              <button type="button" onclick="adjustQty(1)" aria-label="Increase quantity">+</button>
+            <label for="pack-search">Scan / Filter TID</label>
+            <input id="pack-search" type="text" class="mono" placeholder="Filter TID or item (Enter selects)" oninput="renderPackTable()" onkeydown="handlePackScanEnter(event)" />
+          </div>
+          <div>
+            <label for="pack-id">Box / Pack ID</label>
+            <div style="display:flex;gap:6px;">
+              <input id="pack-id" type="text" class="mono" placeholder="BOX-JPX2-001" />
+              <button type="button" class="btn btn-outline" onclick="suggestBoxId()">Auto</button>
             </div>
           </div>
-
-          <div class="full">
-            <label for="item">Item</label>
-            <input id="item" type="text" placeholder="Describe item name, color, size, or SKU" required />
-          </div>
-
-          <div class="full">
-            <label>Photo</label>
-            <div id="photo-drop" class="photo-box">
-              <img id="photo-preview" class="photo-preview hidden" alt="Captured orphan item" />
-              <div class="btn-row">
-                <button type="button" class="btn btn-amber" onclick="openCamera()">Take Pic</button>
-                <button type="button" class="btn btn-outline" onclick="triggerGalleryPick()">Choose Photo</button>
-                <button type="button" id="btn-clear-photo" class="btn btn-danger-outline hidden" onclick="clearPhoto()">Remove</button>
-              </div>
-              <input id="file-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFilePick(event)" />
-              <input id="gallery-input" type="file" accept="image/*" class="hidden" onchange="handleFilePick(event)" />
-              <div id="photo-hint" style="font-size:12px;color:var(--muted);margin-top:8px;">
-                Click Take Pic to open the live camera (works on laptops &amp; phones), drag &amp; drop, or press <strong>Ctrl+V</strong> to paste.
-              </div>
-            </div>
+          <div>
+            <label for="packed-by">Packed By</label>
+            <input id="packed-by" type="text" placeholder="Operator name" />
           </div>
         </div>
 
-        <div class="actions-end" style="align-items:center;justify-content:space-between;flex-wrap:wrap;">
-          <div id="sync-queue-status" style="font-size:12px;color:var(--muted);"></div>
-          <div style="display:flex;gap:10px;">
-            <button type="button" id="btn-retry-queue" class="btn btn-outline hidden" onclick="retryFailedQueue()">Retry Failed</button>
-            <button type="button" class="btn btn-outline" onclick="resetEntryForm()">Reset</button>
-            <button type="submit" id="btn-save" class="btn btn-primary">Save Entry</button>
+        <div class="btn-row" style="justify-content:space-between;">
+          <button type="button" class="btn btn-outline" onclick="refreshSheet('pack')">Refresh</button>
+          <button type="button" id="btn-pack-submit" class="btn btn-primary" onclick="submitPack()">Pack Selected (<span id="pack-count">0</span>)</button>
+        </div>
+
+        <div id="pack-table-container"></div>
+      </section>
+
+      <!-- DEPART ORPHAN -->
+      <section id="view-depart" class="card hidden">
+        <h1>Depart Orphan</h1>
+        <p class="subtitle">Dispatch packed boxes on a manifest or view all logged records.</p>
+
+        <div class="subtabs">
+          <button id="sub-Packed" class="active" onclick="setDepartFilter('Packed')">Packed</button>
+          <button id="sub-Departed" onclick="setDepartFilter('Departed')">Departed</button>
+          <button id="sub-All" onclick="setDepartFilter('All')">All Logs</button>
+        </div>
+
+        <div id="depart-toolbar" class="toolbar">
+          <div>
+            <label for="depart-search">Filter Box / TID</label>
+            <input id="depart-search" type="text" class="mono" placeholder="Box ID or TID" oninput="renderDepartTable()" />
+          </div>
+          <div>
+            <label for="manifest-no">Manifest / Vehicle No</label>
+            <input id="manifest-no" type="text" class="mono" placeholder="MAN-2026-01" />
+          </div>
+          <div>
+            <label for="destination">Destination</label>
+            <input id="destination" type="text" value="Return Center" placeholder="Return Center / Hub" />
           </div>
         </div>
-      </form>
-    </section>
 
-    <!-- PACK ORPHAN -->
-    <section id="view-pack" class="card hidden">
-      <h1>Pack Orphan</h1>
-      <p class="subtitle">Select logged items from Google Sheet and assign them to a Box / Pack ID.</p>
-
-      <div class="toolbar">
-        <div>
-          <label for="pack-search">Scan / Filter TID</label>
-          <input id="pack-search" type="text" class="mono" placeholder="Filter TID or item (Enter selects)" oninput="renderPackTable()" onkeydown="handlePackScanEnter(event)" />
-        </div>
-        <div>
-          <label for="pack-id">Box / Pack ID</label>
-          <div style="display:flex;gap:6px;">
-            <input id="pack-id" type="text" class="mono" placeholder="BOX-JPX2-001" />
-            <button type="button" class="btn btn-outline" onclick="suggestBoxId()">Auto</button>
+        <div class="btn-row" style="justify-content:space-between;align-items:flex-end;">
+          <div style="flex:1;max-width:260px;">
+            <label for="departed-by">Departed By</label>
+            <input id="departed-by" type="text" placeholder="Operator name" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-outline" onclick="refreshSheet('depart')">Refresh</button>
+            <button type="button" id="btn-depart-submit" class="btn btn-primary" onclick="submitDepart()">Depart Selected (<span id="depart-count">0</span>)</button>
           </div>
         </div>
-        <div>
-          <label for="packed-by">Packed By</label>
-          <input id="packed-by" type="text" placeholder="Operator name" />
+
+        <div id="depart-table-container"></div>
+      </section>
+
+      <!-- ADMIN USERS & PERMISSIONS -->
+      <section id="view-users" class="card hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h1>Users &amp; Permissions</h1>
+            <p class="subtitle" style="margin-bottom:0;">Add, edit, or delete user accounts and allow specific portal menus.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="refreshUsers()">Refresh</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openUserModal(null)">Add User</button>
+          </div>
         </div>
-      </div>
+        <div id="users-table-container"></div>
+      </section>
+    </main>
+  </div>
 
-      <div class="btn-row" style="justify-content:space-between;">
-        <button type="button" class="btn btn-outline" onclick="refreshSheet('pack')">Refresh Sheet</button>
-        <button type="button" id="btn-pack-submit" class="btn btn-primary" onclick="submitPack()">Pack Selected (<span id="pack-count">0</span>)</button>
-      </div>
-
-      <div id="pack-table-container"></div>
-    </section>
-
-    <!-- DEPART ORPHAN -->
-    <section id="view-depart" class="card hidden">
-      <h1>Depart Orphan</h1>
-      <p class="subtitle">Dispatch packed boxes on a manifest or view all Google Sheet records.</p>
-
-      <div class="subtabs">
-        <button id="sub-Packed" class="active" onclick="setDepartFilter('Packed')">Packed</button>
-        <button id="sub-Departed" onclick="setDepartFilter('Departed')">Departed</button>
-        <button id="sub-All" onclick="setDepartFilter('All')">All Logs</button>
-      </div>
-
-      <div id="depart-toolbar" class="toolbar">
-        <div>
-          <label for="depart-search">Filter Box / TID</label>
-          <input id="depart-search" type="text" class="mono" placeholder="Box ID or TID" oninput="renderDepartTable()" />
-        </div>
-        <div>
-          <label for="manifest-no">Manifest / Vehicle No</label>
-          <input id="manifest-no" type="text" class="mono" placeholder="MAN-2026-01" />
-        </div>
-        <div>
-          <label for="destination">Destination</label>
-          <input id="destination" type="text" value="Return Center" placeholder="Return Center / Hub" />
-        </div>
-      </div>
-
-      <div class="btn-row" style="justify-content:space-between;align-items:flex-end;">
-        <div style="flex:1;max-width:260px;">
-          <label for="departed-by">Departed By</label>
-          <input id="departed-by" type="text" placeholder="Operator name" />
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-outline" onclick="refreshSheet('depart')">Refresh Sheet</button>
-          <button type="button" id="btn-depart-submit" class="btn btn-primary" onclick="submitDepart()">Depart Selected (<span id="depart-count">0</span>)</button>
-        </div>
-      </div>
-
-      <div id="depart-table-container"></div>
-    </section>
-  </main>
-
-  <!-- LIVE CAMERA MODAL (Native getUserMedia on GitHub Pages HTTPS) -->
+  <!-- LIVE CAMERA MODAL -->
   <div id="camera-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Take photo">
     <div class="modal">
       <div class="modal-head">
@@ -597,7 +779,79 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL -->
+  <!-- ADMIN USER ADD/EDIT MODAL -->
+  <div id="user-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Manage user">
+    <div class="modal modal-light">
+      <div class="modal-head">
+        <span id="user-modal-title">Add User</span>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeUserModal()">Close</button>
+      </div>
+      <form id="user-form" onsubmit="submitUserForm(event)">
+        <div class="modal-body">
+          <input id="u-id" type="hidden" />
+          <div class="grid">
+            <div>
+              <label for="u-username">Username</label>
+              <input id="u-username" type="text" class="mono" placeholder="e.g. rahul" required />
+            </div>
+            <div>
+              <label for="u-name">Display Name</label>
+              <input id="u-name" type="text" placeholder="Full name" required />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <label for="u-password" id="u-password-label">Password</label>
+            <input id="u-password" type="password" placeholder="Minimum 6 characters" />
+          </div>
+          <div class="grid" style="margin-top:12px;">
+            <div>
+              <label for="u-role">Role</label>
+              <select id="u-role" onchange="syncRolePermVisibility()">
+                <option value="user">User</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div>
+              <label for="u-status">Status</label>
+              <select id="u-status">
+                <option value="active">Active</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </div>
+          </div>
+          <div id="u-perms-box" class="perm-box">
+            <div style="font-size:12px;font-weight:600;color:#334155;">Allowed Portal Menus</div>
+            <label class="perm-item"><input id="u-perm-entry" type="checkbox" checked /> Orphan Entry</label>
+            <label class="perm-item"><input id="u-perm-pack" type="checkbox" /> Pack Orphan</label>
+            <label class="perm-item"><input id="u-perm-depart" type="checkbox" /> Depart Orphan</label>
+          </div>
+          <div id="u-form-error" class="login-err hidden" role="alert"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeUserModal()">Cancel</button>
+          <button type="submit" id="btn-user-save" class="btn btn-primary">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN DELETE USER CONFIRM MODAL -->
+  <div id="delete-user-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Confirm delete user">
+    <div class="modal modal-light" style="max-width:380px;">
+      <div class="modal-head">
+        <span>Delete User Account?</span>
+      </div>
+      <div class="modal-body">
+        <p id="delete-user-msg" style="margin:0;font-size:13px;color:var(--muted);line-height:1.5;"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeDeleteUserModal()">Cancel</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN-ONLY API SETTINGS MODAL -->
   <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Sheet API settings">
     <div class="modal modal-light">
       <div class="modal-head">
@@ -609,7 +863,7 @@
         <input id="api-url-input" type="url" class="mono" placeholder="https://script.google.com/macros/s/.../exec" />
         <p style="font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.5;">
           Database Sheet: <a href="https://docs.google.com/spreadsheets/d/1NBRmiXT_VyQHtWC4VfbF-0iOZc9qB2nbjAy63ECjPv4/edit" target="_blank" rel="noopener" style="color:var(--info);">Open Google Sheet</a><br />
-          This URL is saved in your browser so you never have to edit code after updating a deployment.
+          This setting is only visible to Admin accounts.
         </p>
         <div id="api-test-result" style="font-size:12px;margin-top:10px;font-weight:600;"></div>
       </div>
@@ -627,12 +881,18 @@
     const API_STORAGE_KEY = 'jpx2_orphan_api_url';
     const ROWS_CACHE_KEY = 'jpx2_orphan_rows_cache';
 
+    // Session token kept strictly in JS memory
+    let sessionToken = '';
+    let currentUser = null;
+
     let currentPhotoBase64 = '';
     let currentPhotoMime = 'image/jpeg';
     let stream = null;
     let facingMode = 'environment';
-    let allRows = loadCachedRows();
+    let allRows = [];
+    let allUsers = [];
     let departFilter = 'Packed';
+    let deleteTargetUserId = '';
     const selectedPackIds = new Set();
     const selectedDepartIds = new Set();
     const saveQueue = [];
@@ -668,24 +928,8 @@
       return 'ORP-' + stamp + '-' + Math.floor(1000 + Math.random() * 9000);
     }
 
-    function updateQueueStatus() {
-      const el = document.getElementById('sync-queue-status');
-      const retryBtn = document.getElementById('btn-retry-queue');
-      if (!el) return;
-      if (failedQueue.length > 0) {
-        el.style.color = '#dc2626';
-        el.textContent = failedQueue.length + ' entry failed to sync to Sheet.';
-        if (retryBtn) retryBtn.classList.remove('hidden');
-      } else if (saveQueue.length > 0 || isProcessingQueue) {
-        el.style.color = '#b45309';
-        const total = saveQueue.length + (isProcessingQueue ? 1 : 0);
-        el.textContent = 'Syncing ' + total + ' entry to Google Sheet in background...';
-        if (retryBtn) retryBtn.classList.add('hidden');
-      } else {
-        el.style.color = '#15803d';
-        el.textContent = '';
-        if (retryBtn) retryBtn.classList.add('hidden');
-      }
+    function isSafeUrl(url) {
+      return /^https?:\/\//i.test(String(url || '').trim());
     }
 
     function getApiUrl() {
@@ -693,9 +937,9 @@
       return saved || EMBEDDED_API_URL;
     }
 
-    function updateSetupBanner() {
-      const banner = document.getElementById('setup-banner');
-      banner.classList.toggle('hidden', Boolean(getApiUrl()));
+    function updateFirstTimeSetup() {
+      const el = document.getElementById('first-time-setup');
+      if (el) el.classList.toggle('hidden', Boolean(getApiUrl()));
     }
 
     function showToast(msg, isError) {
@@ -707,14 +951,139 @@
     }
 
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function canUse(menu) {
+      if (!currentUser) return false;
+      if (currentUser.role === 'admin') return true;
+      if (menu === 'dashboard' || menu === 'users') return false;
+      return Boolean(currentUser.permissions && currentUser.permissions[menu]);
+    }
+
+    function forceLogout(message) {
+      sessionToken = '';
+      currentUser = null;
+      allRows = [];
+      allUsers = [];
+      saveQueue.length = 0;
+      failedQueue.length = 0;
+      selectedPackIds.clear();
+      selectedDepartIds.clear();
+      stopStream();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+      updateFirstTimeSetup();
+      if (message) showToast(message, true);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('login-error');
+      const btn = document.getElementById('btn-login');
+      errEl.classList.add('hidden');
+      const apiUrl = getApiUrl();
+      if (!apiUrl) {
+        errEl.textContent = 'App is not connected yet. Click First-time API Setup below.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const username = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', username: username, password: password }),
+          redirect: 'follow',
+        });
+        const json = await res.json();
+        if (!json.ok || !json.token || !json.user) {
+          throw new Error(json.error || 'Invalid username or password.');
+        }
+
+        sessionToken = json.token;
+        currentUser = json.user;
+        allRows = loadCachedRows();
+        enterAppShell();
+      } catch (err) {
+        const msg = err && err.message ? err.message : 'Could not sign in.';
+        errEl.textContent = /unknown post action:\s*login/i.test(msg)
+          ? 'Your deployed Apps Script (Code.gs) is outdated. Paste the updated Code.gs and deploy a New version.'
+          : msg;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    }
+
+    async function handleLogout() {
+      const token = sessionToken;
+      const apiUrl = getApiUrl();
+      forceLogout('');
+      if (token && apiUrl) {
+        fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'logout', token: token }),
+          redirect: 'follow',
+        }).catch(function () {});
+      }
+    }
+
+    function enterAppShell() {
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const isAdmin = currentUser.role === 'admin';
+      document.getElementById('signed-user-label').textContent =
+        currentUser.name + ' (' + (isAdmin ? 'Admin' : 'User') + ')';
+
+      // Strictly hide Admin-only controls & API URL button from User portal
+      document.getElementById('btn-admin-api').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btn-export-csv').classList.toggle('hidden', !isAdmin);
+
+      document.getElementById('tab-dashboard').classList.toggle('hidden', !isAdmin);
+      document.getElementById('tab-users').classList.toggle('hidden', !isAdmin);
+      document.getElementById('tab-entry').classList.toggle('hidden', !canUse('entry'));
+      document.getElementById('tab-pack').classList.toggle('hidden', !canUse('pack'));
+      document.getElementById('tab-depart').classList.toggle('hidden', !canUse('depart'));
+
+      document.getElementById('packed-by').value = currentUser.name || '';
+      document.getElementById('departed-by').value = currentUser.name || '';
+
+      const order = isAdmin ? ['dashboard', 'entry', 'pack', 'depart', 'users'] : ['entry', 'pack', 'depart'];
+      const firstAllowed = order.find((m) => canUse(m));
+      if (!firstAllowed) {
+        ['dashboard', 'entry', 'pack', 'depart', 'users'].forEach((t) => {
+          document.getElementById('view-' + t).classList.add('hidden');
+        });
+        document.getElementById('view-no-access').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('view-no-access').classList.add('hidden');
+      switchTab(firstAllowed);
+      if (isAdmin) {
+        refreshAllAdmin();
+      } else {
+        refreshSheet('both');
+      }
     }
 
     function openSettings() {
+      if (currentUser && currentUser.role !== 'admin') return;
       document.getElementById('api-url-input').value = getApiUrl();
       document.getElementById('api-test-result').textContent = '';
       document.getElementById('settings-modal').classList.add('open');
@@ -732,10 +1101,10 @@
         return;
       }
       localStorage.setItem(API_STORAGE_KEY, val);
-      updateSetupBanner();
+      updateFirstTimeSetup();
       closeSettings();
-      showToast(val ? 'API URL saved.' : 'API URL cleared.');
-      if (val) refreshSheet('both');
+      showToast(val ? 'Connection saved.' : 'Connection cleared.');
+      if (val && currentUser && currentUser.role === 'admin') refreshAllAdmin();
     }
 
     async function testApiConnection() {
@@ -754,7 +1123,7 @@
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Connection failed');
         out.style.color = '#15803d';
-        out.textContent = 'Connected to sheet "' + json.sheetName + '" (' + json.rowCount + ' rows).';
+        out.textContent = 'Connected to "' + json.sheetName + '" (' + json.rowCount + ' rows).';
       } catch (err) {
         out.style.color = '#dc2626';
         out.textContent = 'Failed: ' + (err.message || 'Check Web App access is set to Anyone.');
@@ -763,53 +1132,53 @@
 
     async function apiPost(payload) {
       const apiUrl = getApiUrl();
-      if (!apiUrl) {
-        openSettings();
-        throw new Error('Set your Google Apps Script API URL first.');
-      }
-      // text/plain prevents CORS preflight OPTIONS requests rejected by Apps Script
+      if (!apiUrl) throw new Error('Connection is not configured.');
+      const body = Object.assign({}, payload, { token: sessionToken });
       const res = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(body),
         redirect: 'follow',
       });
-      if (!res.ok) throw new Error('HTTP ' + res.status + ' from Sheet API.');
+      if (!res.ok) throw new Error('HTTP ' + res.status + ' from server.');
       const json = await res.json();
-      if (!json.ok) throw new Error(json.error || 'Sheet API error.');
+      if (!json.ok) {
+        if (json.authError) {
+          forceLogout(json.error || 'Session expired. Please sign in again.');
+        }
+        throw new Error(json.error || 'Request failed.');
+      }
       return json;
     }
 
     async function refreshSheet(target) {
       const apiUrl = getApiUrl();
-      if (!apiUrl) {
-        if (target === 'pack') {
-          document.getElementById('pack-table-container').innerHTML = '<div class="empty">Set your Google Sheet API URL first (top right: API URL).</div>';
-        }
-        if (target === 'depart') {
-          document.getElementById('depart-table-container').innerHTML = '<div class="empty">Set your Google Sheet API URL first (top right: API URL).</div>';
-        }
-        return;
-      }
+      if (!apiUrl || !sessionToken) return;
 
-      // Show cached rows instantly (0ms), then refresh silently in the background
       if (allRows.length > 0) {
+        renderDashboard();
         renderPackTable();
         renderDepartTable();
       } else {
         if (target === 'pack' || target === 'both') {
-          document.getElementById('pack-table-container').innerHTML = '<div class="empty">Loading from Google Sheet...</div>';
+          document.getElementById('pack-table-container').innerHTML = '<div class="empty">Loading records...</div>';
         }
         if (target === 'depart' || target === 'both') {
-          document.getElementById('depart-table-container').innerHTML = '<div class="empty">Loading from Google Sheet...</div>';
+          document.getElementById('depart-table-container').innerHTML = '<div class="empty">Loading records...</div>';
         }
       }
 
       try {
         const sep = apiUrl.includes('?') ? '&' : '?';
-        const res = await fetch(apiUrl + sep + 'action=list&status=All', { redirect: 'follow' });
+        const res = await fetch(
+          apiUrl + sep + 'action=list&status=All&token=' + encodeURIComponent(sessionToken),
+          { redirect: 'follow' }
+        );
         const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Failed to read Google Sheet.');
+        if (!json.ok) {
+          if (json.authError) forceLogout(json.error || 'Session expired.');
+          throw new Error(json.error || 'Could not load records.');
+        }
         const pendingIds = new Set(saveQueue.concat(failedQueue).map((item) => item.recordId));
         const pendingLocal = allRows.filter((r) => pendingIds.has(r.recordId));
         allRows = pendingLocal.concat(Array.isArray(json.records) ? json.records : []);
@@ -817,27 +1186,315 @@
         selectedPackIds.clear();
         selectedDepartIds.clear();
         updateSelectedCounts();
+        renderDashboard();
         renderPackTable();
         renderDepartTable();
       } catch (err) {
         if (!allRows.length) {
-          const msg = '<div class="empty">' + escapeHtml(err.message || 'Could not load Google Sheet.') + '</div>';
+          const msg = '<div class="empty">' + escapeHtml(err.message || 'Could not load records.') + '</div>';
           document.getElementById('pack-table-container').innerHTML = msg;
           document.getElementById('depart-table-container').innerHTML = msg;
         }
-        showToast(err.message || 'Failed to load Sheet.', true);
       }
     }
 
+    async function refreshUsers() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      try {
+        const json = await apiPost({ action: 'users_list' });
+        allUsers = Array.isArray(json.users) ? json.users : [];
+        renderUsersTable();
+        renderDashboard();
+      } catch (err) {
+        showToast(err.message || 'Could not load users.', true);
+      }
+    }
+
+    function refreshAllAdmin() {
+      refreshSheet('both');
+      refreshUsers();
+    }
+
     function switchTab(tab) {
-      ['entry', 'pack', 'depart'].forEach((t) => {
+      if (!canUse(tab)) return;
+      ['dashboard', 'entry', 'pack', 'depart', 'users'].forEach((t) => {
         document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('tab-' + t).classList.toggle('active', t === tab);
       });
-      if (tab === 'pack') refreshSheet('pack');
-      if (tab === 'depart') refreshSheet('depart');
+      if (tab === 'dashboard') { renderDashboard(); }
+      if (tab === 'pack') { refreshSheet('pack'); }
+      if (tab === 'depart') { refreshSheet('depart'); }
+      if (tab === 'users') { refreshUsers(); }
     }
 
+    // DASHBOARD
+    function renderDashboard() {
+      const root = document.getElementById('dashboard-content');
+      if (!root || !currentUser || currentUser.role !== 'admin') return;
+
+      let logged = 0, packed = 0, departed = 0, totalQty = 0;
+      const cats = {};
+      const ops = {};
+
+      allRows.forEach((r) => {
+        const q = Number(r.qty) || 1;
+        totalQty += q;
+        if (r.status === 'Logged') logged++;
+        else if (r.status === 'Packed') packed++;
+        else if (r.status === 'Departed') departed++;
+
+        const cat = r.category || 'Other';
+        if (!cats[cat]) cats[cat] = { count: 0, qty: 0 };
+        cats[cat].count += 1;
+        cats[cat].qty += q;
+
+        if (r.loggedBy) {
+          if (!ops[r.loggedBy]) ops[r.loggedBy] = { logged: 0, packed: 0, departed: 0 };
+          ops[r.loggedBy].logged += 1;
+        }
+        if (r.packedBy) {
+          if (!ops[r.packedBy]) ops[r.packedBy] = { logged: 0, packed: 0, departed: 0 };
+          ops[r.packedBy].packed += 1;
+        }
+        if (r.departedBy) {
+          if (!ops[r.departedBy]) ops[r.departedBy] = { logged: 0, packed: 0, departed: 0 };
+          ops[r.departedBy].departed += 1;
+        }
+      });
+
+      const activeUsers = allUsers.filter((u) => u.active).length;
+      const catList = Object.keys(cats).map((k) => ({ name: k, count: cats[k].count, qty: cats[k].qty }))
+        .sort((a, b) => b.qty - a.qty).slice(0, 6);
+      const maxQty = Math.max(1, ...catList.map((c) => c.qty));
+
+      const opList = Object.keys(ops).map((k) => ({
+        name: k,
+        logged: ops[k].logged,
+        packed: ops[k].packed,
+        departed: ops[k].departed,
+        total: ops[k].logged + ops[k].packed + ops[k].departed,
+      })).sort((a, b) => b.total - a.total).slice(0, 6);
+
+      const catHtml = catList.length
+        ? catList.map((c) => {
+            const pct = Math.max(4, Math.round((c.qty / maxQty) * 100));
+            return '<div class="bar-row"><div class="bar-label"><span>' + escapeHtml(c.name) + '</span><span class="mono" style="color:var(--muted);">' + c.count + ' item(s) · ' + c.qty + ' qty</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div></div>';
+          }).join('')
+        : '<div class="empty" style="padding:20px;">No entries logged yet.</div>';
+
+      const opHtml = opList.length
+        ? '<table style="min-width:0;margin-top:10px;"><thead><tr><th>Operator</th><th class="text-right">Logged</th><th class="text-right">Packed</th><th class="text-right">Departed</th></tr></thead><tbody>' +
+          opList.map((o) => '<tr><td>' + escapeHtml(o.name) + '</td><td class="mono text-right st-logged">' + o.logged + '</td><td class="mono text-right st-packed">' + o.packed + '</td><td class="mono text-right st-departed">' + o.departed + '</td></tr>').join('') +
+          '</tbody></table>'
+        : '<div class="empty" style="padding:20px;">No operator activity yet.</div>';
+
+      const recent = allRows.slice(0, 10);
+      const recentHtml = recent.length
+        ? '<div class="table-wrap"><table><thead><tr><th>TID</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>Logged By</th><th>Time</th><th>Photo</th></tr></thead><tbody>' +
+          recent.map((r) => {
+            const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
+            const photo = isSafeUrl(r.photoUrl) ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
+            return '<tr><td class="mono">' + escapeHtml(r.tid) + '</td><td class="mono">' + escapeHtml(r.fc) + '</td><td>' + escapeHtml(r.category) + '</td><td>' + escapeHtml(r.item) + '</td><td class="mono text-right">' + (Number(r.qty) || 1) + '</td><td class="' + stClass + '">' + escapeHtml(r.status) + '</td><td>' + escapeHtml(r.loggedBy || '-') + '</td><td class="mono">' + escapeHtml(r.timestamp) + '</td><td>' + photo + '</td></tr>';
+          }).join('') +
+          '</tbody></table></div>'
+        : '<div class="empty">No orphan items logged yet.</div>';
+
+      root.innerHTML =
+        '<div class="kpi-grid">' +
+          '<div class="kpi-card"><div class="kpi-label">Logged</div><div class="kpi-value mono">' + logged + '</div><div class="kpi-meta">Ready to pack</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Packed</div><div class="kpi-value mono">' + packed + '</div><div class="kpi-meta">Ready to depart</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Departed</div><div class="kpi-value mono">' + departed + '</div><div class="kpi-meta"><span class="mono">' + totalQty + '</span> total units</div></div>' +
+          '<div class="kpi-card"><div class="kpi-label">Active Users</div><div class="kpi-value mono">' + activeUsers + '</div><div class="kpi-meta"><span class="mono">' + allUsers.length + '</span> total accounts</div></div>' +
+        '</div>' +
+        '<div class="two-col">' +
+          '<div class="card"><h2>Category Volume</h2>' + catHtml + '</div>' +
+          '<div class="card"><h2>Operator Activity</h2>' + opHtml + '</div>' +
+        '</div>' +
+        '<div class="card"><h2>Recent Activity</h2>' + recentHtml + '</div>';
+    }
+
+    // USERS & PERMISSIONS
+    function renderUsersTable() {
+      const box = document.getElementById('users-table-container');
+      if (!box) return;
+      if (!allUsers.length) {
+        box.innerHTML = '<div class="empty">No users found.</div>';
+        return;
+      }
+
+      const body = allUsers.map((u) => {
+        const isAdmin = u.role === 'admin';
+        const isSelf = currentUser && u.userId === currentUser.userId;
+        const stClass = u.active ? 'st-departed' : 'st-disabled';
+        const disAttr = isAdmin ? 'disabled' : '';
+        return '<tr>' +
+          '<td><strong>' + escapeHtml(u.name) + '</strong>' + (isSelf ? ' <span style="color:var(--muted);font-size:12px;">(you)</span>' : '') + '<div class="mono" style="font-size:11px;color:var(--muted);">@' + escapeHtml(u.username) + '</div></td>' +
+          '<td style="text-transform:capitalize;">' + escapeHtml(u.role) + '</td>' +
+          '<td class="text-center"><input type="checkbox" data-perm-user="' + escapeHtml(u.userId) + '" data-perm-key="entry" ' + ((isAdmin || u.permissions.entry) ? 'checked' : '') + ' ' + disAttr + ' /></td>' +
+          '<td class="text-center"><input type="checkbox" data-perm-user="' + escapeHtml(u.userId) + '" data-perm-key="pack" ' + ((isAdmin || u.permissions.pack) ? 'checked' : '') + ' ' + disAttr + ' /></td>' +
+          '<td class="text-center"><input type="checkbox" data-perm-user="' + escapeHtml(u.userId) + '" data-perm-key="depart" ' + ((isAdmin || u.permissions.depart) ? 'checked' : '') + ' ' + disAttr + ' /></td>' +
+          '<td class="' + stClass + '">' + (u.active ? 'Active' : 'Disabled') + '</td>' +
+          '<td class="text-right" style="white-space:nowrap;">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-edit-user="' + escapeHtml(u.userId) + '">Edit</button> ' +
+            '<button type="button" class="btn btn-danger-outline btn-sm" data-del-user="' + escapeHtml(u.userId) + '" ' + (isSelf ? 'disabled' : '') + '>Delete</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+
+      box.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
+        '<th>User</th><th>Role</th><th class="text-center">Entry</th><th class="text-center">Pack</th><th class="text-center">Depart</th><th>Status</th><th class="text-right">Actions</th>' +
+        '</tr></thead><tbody>' + body + '</tbody></table></div>';
+
+      box.querySelectorAll('[data-edit-user]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-edit-user');
+          const found = allUsers.find((x) => x.userId === id);
+          if (found) openUserModal(found);
+        });
+      });
+      box.querySelectorAll('[data-del-user]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const id = btn.getAttribute('data-del-user');
+          const found = allUsers.find((x) => x.userId === id);
+          if (found) openDeleteUserModal(found);
+        });
+      });
+      box.querySelectorAll('[data-perm-user]').forEach((cb) => {
+        cb.addEventListener('change', function () {
+          const id = cb.getAttribute('data-perm-user');
+          const key = cb.getAttribute('data-perm-key');
+          const found = allUsers.find((x) => x.userId === id);
+          if (!found || found.role === 'admin') return;
+          const nextPerms = Object.assign({}, found.permissions);
+          nextPerms[key] = cb.checked;
+          apiPost({
+            action: 'user_save',
+            user: {
+              userId: found.userId,
+              username: found.username,
+              name: found.name,
+              role: found.role,
+              permissions: nextPerms,
+              active: found.active,
+            },
+          }).then((res) => {
+            if (res.user) {
+              allUsers = allUsers.map((x) => (x.userId === res.user.userId ? res.user : x));
+            }
+            showToast('Updated permissions for ' + found.name + '.');
+          }).catch((err) => {
+            cb.checked = !cb.checked;
+            showToast(err.message || 'Could not update permission.', true);
+          });
+        });
+      });
+    }
+
+    function syncRolePermVisibility() {
+      const isAdmin = document.getElementById('u-role').value === 'admin';
+      document.getElementById('u-perms-box').classList.toggle('hidden', isAdmin);
+    }
+
+    function openUserModal(user) {
+      document.getElementById('u-form-error').classList.add('hidden');
+      document.getElementById('user-modal-title').textContent = user ? 'Edit @' + user.username : 'Add User';
+      document.getElementById('u-id').value = user ? user.userId : '';
+      document.getElementById('u-username').value = user ? user.username : '';
+      document.getElementById('u-name').value = user ? user.name : '';
+      document.getElementById('u-password').value = '';
+      document.getElementById('u-password-label').textContent = user ? 'Reset Password (blank to keep current)' : 'Password';
+      document.getElementById('u-password').required = !user;
+      document.getElementById('u-role').value = user ? user.role : 'user';
+      document.getElementById('u-status').value = (!user || user.active) ? 'active' : 'disabled';
+      const isSelf = user && currentUser && user.userId === currentUser.userId;
+      document.getElementById('u-role').disabled = Boolean(isSelf);
+      document.getElementById('u-status').disabled = Boolean(isSelf);
+      document.getElementById('u-perm-entry').checked = user ? Boolean(user.permissions.entry) : true;
+      document.getElementById('u-perm-pack').checked = user ? Boolean(user.permissions.pack) : false;
+      document.getElementById('u-perm-depart').checked = user ? Boolean(user.permissions.depart) : false;
+      syncRolePermVisibility();
+      document.getElementById('user-modal').classList.add('open');
+    }
+
+    function closeUserModal() {
+      document.getElementById('user-modal').classList.remove('open');
+    }
+
+    async function submitUserForm(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('u-form-error');
+      const btn = document.getElementById('btn-user-save');
+      errEl.classList.add('hidden');
+
+      const role = document.getElementById('u-role').value;
+      const payload = {
+        userId: document.getElementById('u-id').value || undefined,
+        username: document.getElementById('u-username').value.trim().toLowerCase(),
+        name: document.getElementById('u-name').value.trim(),
+        password: document.getElementById('u-password').value || undefined,
+        role: role,
+        permissions: role === 'admin'
+          ? { entry: true, pack: true, depart: true }
+          : {
+              entry: document.getElementById('u-perm-entry').checked,
+              pack: document.getElementById('u-perm-pack').checked,
+              depart: document.getElementById('u-perm-depart').checked,
+            },
+        active: document.getElementById('u-status').value === 'active',
+      };
+
+      btn.disabled = true;
+      try {
+        const json = await apiPost({ action: 'user_save', user: payload });
+        if (json.user) {
+          const exists = allUsers.some((u) => u.userId === json.user.userId);
+          allUsers = exists
+            ? allUsers.map((u) => (u.userId === json.user.userId ? json.user : u))
+            : allUsers.concat([json.user]);
+          if (currentUser && currentUser.userId === json.user.userId) {
+            currentUser = json.user;
+            document.getElementById('signed-user-label').textContent = currentUser.name + ' (Admin)';
+          }
+        }
+        renderUsersTable();
+        renderDashboard();
+        closeUserModal();
+        showToast(payload.userId ? 'User updated.' : 'User created.');
+      } catch (err) {
+        errEl.textContent = err.message || 'Could not save user.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openDeleteUserModal(user) {
+      deleteTargetUserId = user.userId;
+      document.getElementById('delete-user-msg').textContent =
+        'Remove ' + user.name + ' (@' + user.username + ')? They will lose access immediately.';
+      document.getElementById('delete-user-modal').classList.add('open');
+    }
+
+    function closeDeleteUserModal() {
+      deleteTargetUserId = '';
+      document.getElementById('delete-user-modal').classList.remove('open');
+    }
+
+    async function confirmDeleteUser() {
+      if (!deleteTargetUserId) return;
+      try {
+        await apiPost({ action: 'user_delete', userId: deleteTargetUserId });
+        allUsers = allUsers.filter((u) => u.userId !== deleteTargetUserId);
+        renderUsersTable();
+        renderDashboard();
+        closeDeleteUserModal();
+        showToast('User deleted.');
+      } catch (err) {
+        showToast(err.message || 'Could not delete user.', true);
+      }
+    }
+
+    // ENTRY, CAMERA, FAST QUEUE
     function adjustQty(delta) {
       const el = document.getElementById('qty');
       el.value = String(Math.max(1, (parseInt(el.value, 10) || 1) + delta));
@@ -855,7 +1512,7 @@
       img.src = dataUrl;
       img.classList.remove('hidden');
       document.getElementById('btn-clear-photo').classList.remove('hidden');
-      document.getElementById('photo-hint').textContent = 'Photo ready to upload to Google Drive.';
+      document.getElementById('photo-hint').textContent = 'Photo ready.';
     }
 
     function clearPhoto() {
@@ -898,7 +1555,6 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (ev) {
-        // 800px / 0.62 JPEG cuts upload size ~5x for much faster Drive saves
         compressDataUrl(ev.target.result, 800, 0.62, function (compressed) {
           setPhoto(compressed, 'image/jpeg');
         });
@@ -906,8 +1562,8 @@
       reader.readAsDataURL(file);
     }
 
-    // Paste photo directly with Ctrl+V
     document.addEventListener('paste', function (e) {
+      if (!currentUser || !canUse('entry')) return;
       const items = (e.clipboardData && e.clipboardData.items) || [];
       for (let i = 0; i < items.length; i++) {
         if (items[i].type && items[i].type.indexOf('image/') === 0) {
@@ -927,7 +1583,6 @@
       }
     });
 
-    // Drag & drop support
     const dropBox = document.getElementById('photo-drop');
     dropBox.addEventListener('dragover', function (e) { e.preventDefault(); dropBox.classList.add('drag'); });
     dropBox.addEventListener('dragleave', function () { dropBox.classList.remove('drag'); });
@@ -998,7 +1653,7 @@
         } else if (name === 'NotFoundError') {
           setCameraView('error', 'No Camera Detected', 'No active webcam was found on this device. Choose a photo or open Windows Camera.');
         } else {
-          setCameraView('error', 'Unable to Start Camera', 'Make sure this page is opened over HTTPS (GitHub Pages), or choose a photo below.');
+          setCameraView('error', 'Unable to Start Camera', 'Make sure this page is opened over HTTPS, or choose a photo below.');
         }
       }
     }
@@ -1043,6 +1698,26 @@
       closeCamera();
     }
 
+    function updateQueueStatus() {
+      const el = document.getElementById('sync-queue-status');
+      const retryBtn = document.getElementById('btn-retry-queue');
+      if (!el) return;
+      if (failedQueue.length > 0) {
+        el.style.color = '#dc2626';
+        el.textContent = failedQueue.length + ' entry failed to sync.';
+        if (retryBtn) retryBtn.classList.remove('hidden');
+      } else if (saveQueue.length > 0 || isProcessingQueue) {
+        el.style.color = '#b45309';
+        const total = saveQueue.length + (isProcessingQueue ? 1 : 0);
+        el.textContent = 'Syncing ' + total + ' entry in background...';
+        if (retryBtn) retryBtn.classList.add('hidden');
+      } else {
+        el.style.color = '#15803d';
+        el.textContent = '';
+        if (retryBtn) retryBtn.classList.add('hidden');
+      }
+    }
+
     function resetEntryForm() {
       document.getElementById('fc').value = 'JPX2';
       document.getElementById('tid').value = '';
@@ -1070,11 +1745,12 @@
             const idx = allRows.findIndex((r) => r.recordId === job.recordId);
             if (idx > -1) allRows[idx] = res.record;
             saveCachedRows();
+            renderDashboard();
           }
-          showToast('Saved ' + job.tid + ' to Google Sheet.');
+          showToast('Saved ' + job.tid + '.');
         } catch (err) {
           failedQueue.push(job);
-          showToast('Sync failed for ' + job.tid + ': ' + (err.message || 'Check API URL'), true);
+          showToast('Sync failed for ' + job.tid + ': ' + (err.message || 'Error'), true);
         }
       }
 
@@ -1091,9 +1767,8 @@
 
     function submitEntry(e) {
       e.preventDefault();
-      if (!getApiUrl()) {
-        openSettings();
-        showToast('Set your Google Sheet API URL first.', true);
+      if (!canUse('entry')) {
+        showToast('You do not have permission to add entries.', true);
         return;
       }
 
@@ -1106,8 +1781,8 @@
       const qty = Math.max(1, parseInt(document.getElementById('qty').value, 10) || 1);
       const photoBase64 = currentPhotoBase64;
       const photoMimeType = currentPhotoMime;
+      const loggedBy = (currentUser && currentUser.name) || '';
 
-      // 1) Update local list & cache IMMEDIATELY (0ms feedback)
       allRows.unshift({
         timestamp: timestamp,
         recordId: recordId,
@@ -1118,14 +1793,13 @@
         qty: qty,
         photoUrl: '',
         status: 'Logged',
+        loggedBy: loggedBy,
       });
       saveCachedRows();
-
-      // 2) Clear form right away so operator can immediately scan the next orphan
+      renderDashboard();
       resetEntryForm();
-      showToast('Added ' + tid + ' — saving to Sheet...');
+      showToast('Added ' + tid + ' — saving...');
 
-      // 3) Upload to Google Sheet + Drive in background queue
       saveQueue.push({
         action: 'save',
         recordId: recordId,
@@ -1141,14 +1815,10 @@
       processSaveQueue();
     }
 
+    // PACK & DEPART
     function updateSelectedCounts() {
       document.getElementById('pack-count').textContent = String(selectedPackIds.size);
       document.getElementById('depart-count').textContent = String(selectedDepartIds.size);
-    }
-
-    function togglePackId(id, checked) {
-      if (checked) selectedPackIds.add(id); else selectedPackIds.delete(id);
-      updateSelectedCounts();
     }
 
     function handlePackScanEnter(e) {
@@ -1180,14 +1850,14 @@
 
       const body = rows.map((r) => {
         const checked = selectedPackIds.has(r.recordId) ? 'checked' : '';
-        const photo = r.photoUrl ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
+        const photo = isSafeUrl(r.photoUrl) ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
         return '<tr>' +
-          '<td><input type="checkbox" ' + checked + ' onchange="togglePackId(\'' + escapeHtml(r.recordId) + '\', this.checked)" /></td>' +
+          '<td><input type="checkbox" data-pack-id="' + escapeHtml(r.recordId) + '" ' + checked + ' /></td>' +
           '<td class="mono">' + escapeHtml(r.tid) + '</td>' +
           '<td class="mono">' + escapeHtml(r.fc) + '</td>' +
           '<td>' + escapeHtml(r.category) + '</td>' +
           '<td>' + escapeHtml(r.item) + '</td>' +
-          '<td class="mono text-right">' + r.qty + '</td>' +
+          '<td class="mono text-right">' + (Number(r.qty) || 1) + '</td>' +
           '<td>' + photo + '</td>' +
           '<td class="mono">' + escapeHtml(r.timestamp) + '</td>' +
           '</tr>';
@@ -1196,18 +1866,26 @@
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
         '<th>Select</th><th>TID</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Logged</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
+
+      box.querySelectorAll('[data-pack-id]').forEach((cb) => {
+        cb.addEventListener('change', function () {
+          const id = cb.getAttribute('data-pack-id');
+          if (cb.checked) selectedPackIds.add(id); else selectedPackIds.delete(id);
+          updateSelectedCounts();
+        });
+      });
     }
 
     function submitPack() {
+      if (!canUse('pack')) { showToast('You do not have permission to pack.', true); return; }
       if (!selectedPackIds.size) { showToast('Select at least one item to pack.', true); return; }
       const packId = document.getElementById('pack-id').value.trim().toUpperCase();
       if (!packId) { showToast('Enter a Box / Pack ID.', true); document.getElementById('pack-id').focus(); return; }
-      const packedBy = document.getElementById('packed-by').value.trim() || 'Operator';
+      const packedBy = document.getElementById('packed-by').value.trim() || (currentUser && currentUser.name) || 'Operator';
       const ids = Array.from(selectedPackIds);
       const idSet = new Set(ids);
       const packedAt = formatNow();
 
-      // Optimistic instant UI update
       allRows = allRows.map((r) => idSet.has(r.recordId) && r.status === 'Logged'
         ? Object.assign({}, r, { status: 'Packed', packId: packId, packedBy: packedBy, packedAt: packedAt })
         : r
@@ -1218,10 +1896,11 @@
       updateSelectedCounts();
       renderPackTable();
       renderDepartTable();
+      renderDashboard();
       showToast('Packed ' + ids.length + ' item(s) into ' + packId + ' — syncing...');
 
       apiPost({ action: 'pack', recordIds: ids, packId: packId, packedBy: packedBy })
-        .then((res) => showToast('Confirmed ' + res.updatedCount + ' item(s) packed in Sheet.'))
+        .then((res) => showToast('Confirmed ' + res.updatedCount + ' item(s) packed.'))
         .catch((err) => {
           showToast('Pack sync failed: ' + (err.message || 'Error'), true);
           refreshSheet('pack');
@@ -1237,11 +1916,6 @@
       document.getElementById('manifest-no').parentElement.classList.toggle('hidden', filter !== 'Packed');
       document.getElementById('destination').parentElement.classList.toggle('hidden', filter !== 'Packed');
       renderDepartTable();
-    }
-
-    function toggleDepartId(id, checked) {
-      if (checked) selectedDepartIds.add(id); else selectedDepartIds.delete(id);
-      updateSelectedCounts();
     }
 
     function renderDepartTable() {
@@ -1260,16 +1934,16 @@
 
       const body = rows.map((r) => {
         const selectCell = departFilter === 'Packed'
-          ? '<td><input type="checkbox" ' + (selectedDepartIds.has(r.recordId) ? 'checked' : '') + ' onchange="toggleDepartId(\'' + escapeHtml(r.recordId) + '\', this.checked)" /></td>'
+          ? '<td><input type="checkbox" data-depart-id="' + escapeHtml(r.recordId) + '" ' + (selectedDepartIds.has(r.recordId) ? 'checked' : '') + ' /></td>'
           : '';
         const stClass = r.status === 'Departed' ? 'st-departed' : (r.status === 'Packed' ? 'st-packed' : 'st-logged');
         const info = departFilter === 'Packed' ? escapeHtml(r.packedBy || '-') : escapeHtml(r.manifestNo ? (r.manifestNo + (r.destination ? ' · ' + r.destination : '')) : '-');
-        const photo = r.photoUrl ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
+        const photo = isSafeUrl(r.photoUrl) ? '<a href="' + escapeHtml(r.photoUrl) + '" target="_blank" rel="noopener">View</a>' : '-';
         return '<tr>' + selectCell +
           '<td class="mono">' + escapeHtml(r.packId || '-') + '</td>' +
           '<td class="mono">' + escapeHtml(r.tid) + '</td>' +
           '<td>' + escapeHtml(r.item) + '</td>' +
-          '<td class="mono text-right">' + r.qty + '</td>' +
+          '<td class="mono text-right">' + (Number(r.qty) || 1) + '</td>' +
           '<td class="' + stClass + '">' + escapeHtml(r.status) + '</td>' +
           '<td>' + info + '</td>' +
           '<td>' + photo + '</td>' +
@@ -1282,19 +1956,27 @@
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' + selHead +
         '<th>Box ID</th><th>TID</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>' + infoHead + '</th><th>Photo</th><th>Updated</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
+
+      box.querySelectorAll('[data-depart-id]').forEach((cb) => {
+        cb.addEventListener('change', function () {
+          const id = cb.getAttribute('data-depart-id');
+          if (cb.checked) selectedDepartIds.add(id); else selectedDepartIds.delete(id);
+          updateSelectedCounts();
+        });
+      });
     }
 
     function submitDepart() {
+      if (!canUse('depart')) { showToast('You do not have permission to depart.', true); return; }
       if (!selectedDepartIds.size) { showToast('Select at least one packed item.', true); return; }
       const manifestNo = document.getElementById('manifest-no').value.trim().toUpperCase();
       if (!manifestNo) { showToast('Enter a Manifest / Vehicle No.', true); document.getElementById('manifest-no').focus(); return; }
       const destination = document.getElementById('destination').value.trim() || 'Return Center';
-      const departedBy = document.getElementById('departed-by').value.trim() || 'Operator';
+      const departedBy = document.getElementById('departed-by').value.trim() || (currentUser && currentUser.name) || 'Operator';
       const ids = Array.from(selectedDepartIds);
       const idSet = new Set(ids);
       const departedAt = formatNow();
 
-      // Optimistic instant UI update
       allRows = allRows.map((r) => idSet.has(r.recordId) && r.status === 'Packed'
         ? Object.assign({}, r, { status: 'Departed', manifestNo: manifestNo, destination: destination, departedBy: departedBy, departedAt: departedAt })
         : r
@@ -1304,10 +1986,11 @@
       document.getElementById('manifest-no').value = '';
       updateSelectedCounts();
       renderDepartTable();
+      renderDashboard();
       showToast('Departed ' + ids.length + ' item(s) on ' + manifestNo + ' — syncing...');
 
       apiPost({ action: 'depart', recordIds: ids, manifestNo: manifestNo, destination: destination, departedBy: departedBy })
-        .then((res) => showToast('Confirmed ' + res.updatedCount + ' item(s) departed in Sheet.'))
+        .then((res) => showToast('Confirmed ' + res.updatedCount + ' item(s) departed.'))
         .catch((err) => {
           showToast('Depart sync failed: ' + (err.message || 'Error'), true);
           refreshSheet('depart');
@@ -1315,18 +1998,19 @@
     }
 
     function exportCsv() {
+      if (!currentUser || currentUser.role !== 'admin') return;
       if (!allRows.length) {
-        showToast('Open Pack or Depart first to load Sheet rows, or refresh.', true);
+        showToast('No records loaded yet.', true);
         return;
       }
-      const headers = ['Timestamp','Record ID','FC','TID','Category','Item','Qty','Photo URL','Status','Box / Pack ID','Packed By','Packed At','Manifest / Vehicle','Destination','Departed By','Departed At'];
+      const headers = ['Timestamp','Record ID','FC','TID','Category','Item','Qty','Photo URL','Status','Box / Pack ID','Packed By','Packed At','Manifest / Vehicle','Destination','Departed By','Departed At','Logged By'];
       const esc = (v) => {
         const s = String(v == null ? '' : v);
         return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
       };
       const lines = [headers.join(',')].concat(allRows.map((r) => [
         r.timestamp, r.recordId, r.fc, r.tid, r.category, r.item, r.qty, r.photoUrl, r.status,
-        r.packId, r.packedBy, r.packedAt, r.manifestNo, r.destination, r.departedBy, r.departedAt
+        r.packId, r.packedBy, r.packedAt, r.manifestNo, r.destination, r.departedBy, r.departedAt, r.loggedBy
       ].map(esc).join(',')));
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -1340,7 +2024,7 @@
     }
 
     // Init
-    updateSetupBanner();
+    updateFirstTimeSetup();
   </script>
 </body>
 </html>
