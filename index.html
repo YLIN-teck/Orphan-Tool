@@ -482,9 +482,13 @@
           </div>
         </div>
 
-        <div class="actions-end">
-          <button type="button" class="btn btn-outline" onclick="resetEntryForm()">Reset</button>
-          <button type="submit" id="btn-save" class="btn btn-primary">Save Entry</button>
+        <div class="actions-end" style="align-items:center;justify-content:space-between;flex-wrap:wrap;">
+          <div id="sync-queue-status" style="font-size:12px;color:var(--muted);"></div>
+          <div style="display:flex;gap:10px;">
+            <button type="button" id="btn-retry-queue" class="btn btn-outline hidden" onclick="retryFailedQueue()">Retry Failed</button>
+            <button type="button" class="btn btn-outline" onclick="resetEntryForm()">Reset</button>
+            <button type="submit" id="btn-save" class="btn btn-primary">Save Entry</button>
+          </div>
         </div>
       </form>
     </section>
@@ -621,15 +625,68 @@
   <script>
     const EMBEDDED_API_URL = 'https://script.google.com/macros/s/AKfycbyQlcXxEv6W-CW6sYc53gQO7pVlVBrRLZMmWQv-h-XQ_4w6FovCo_Y-nKrmA6Cwb-77/exec';
     const API_STORAGE_KEY = 'jpx2_orphan_api_url';
+    const ROWS_CACHE_KEY = 'jpx2_orphan_rows_cache';
 
     let currentPhotoBase64 = '';
     let currentPhotoMime = 'image/jpeg';
     let stream = null;
     let facingMode = 'environment';
-    let allRows = [];
+    let allRows = loadCachedRows();
     let departFilter = 'Packed';
     const selectedPackIds = new Set();
     const selectedDepartIds = new Set();
+    const saveQueue = [];
+    const failedQueue = [];
+    let isProcessingQueue = false;
+
+    function loadCachedRows() {
+      try {
+        const raw = localStorage.getItem(ROWS_CACHE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCachedRows() {
+      try {
+        localStorage.setItem(ROWS_CACHE_KEY, JSON.stringify(allRows.slice(0, 300)));
+      } catch (e) {}
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    }
+
+    function makeRecordId() {
+      const d = new Date();
+      const p = (n) => String(n).padStart(2, '0');
+      const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+      return 'ORP-' + stamp + '-' + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function updateQueueStatus() {
+      const el = document.getElementById('sync-queue-status');
+      const retryBtn = document.getElementById('btn-retry-queue');
+      if (!el) return;
+      if (failedQueue.length > 0) {
+        el.style.color = '#dc2626';
+        el.textContent = failedQueue.length + ' entry failed to sync to Sheet.';
+        if (retryBtn) retryBtn.classList.remove('hidden');
+      } else if (saveQueue.length > 0 || isProcessingQueue) {
+        el.style.color = '#b45309';
+        const total = saveQueue.length + (isProcessingQueue ? 1 : 0);
+        el.textContent = 'Syncing ' + total + ' entry to Google Sheet in background...';
+        if (retryBtn) retryBtn.classList.add('hidden');
+      } else {
+        el.style.color = '#15803d';
+        el.textContent = '';
+        if (retryBtn) retryBtn.classList.add('hidden');
+      }
+    }
 
     function getApiUrl() {
       const saved = (localStorage.getItem(API_STORAGE_KEY) || '').trim();
@@ -735,11 +792,17 @@
         return;
       }
 
-      if (target === 'pack' || target === 'both') {
-        document.getElementById('pack-table-container').innerHTML = '<div class="empty">Loading from Google Sheet...</div>';
-      }
-      if (target === 'depart' || target === 'both') {
-        document.getElementById('depart-table-container').innerHTML = '<div class="empty">Loading from Google Sheet...</div>';
+      // Show cached rows instantly (0ms), then refresh silently in the background
+      if (allRows.length > 0) {
+        renderPackTable();
+        renderDepartTable();
+      } else {
+        if (target === 'pack' || target === 'both') {
+          document.getElementById('pack-table-container').innerHTML = '<div class="empty">Loading from Google Sheet...</div>';
+        }
+        if (target === 'depart' || target === 'both') {
+          document.getElementById('depart-table-container').innerHTML = '<div class="empty">Loading from Google Sheet...</div>';
+        }
       }
 
       try {
@@ -747,16 +810,21 @@
         const res = await fetch(apiUrl + sep + 'action=list&status=All', { redirect: 'follow' });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Failed to read Google Sheet.');
-        allRows = Array.isArray(json.records) ? json.records : [];
+        const pendingIds = new Set(saveQueue.concat(failedQueue).map((item) => item.recordId));
+        const pendingLocal = allRows.filter((r) => pendingIds.has(r.recordId));
+        allRows = pendingLocal.concat(Array.isArray(json.records) ? json.records : []);
+        saveCachedRows();
         selectedPackIds.clear();
         selectedDepartIds.clear();
         updateSelectedCounts();
         renderPackTable();
         renderDepartTable();
       } catch (err) {
-        const msg = '<div class="empty">' + escapeHtml(err.message || 'Could not load Google Sheet.') + '</div>';
-        document.getElementById('pack-table-container').innerHTML = msg;
-        document.getElementById('depart-table-container').innerHTML = msg;
+        if (!allRows.length) {
+          const msg = '<div class="empty">' + escapeHtml(err.message || 'Could not load Google Sheet.') + '</div>';
+          document.getElementById('pack-table-container').innerHTML = msg;
+          document.getElementById('depart-table-container').innerHTML = msg;
+        }
         showToast(err.message || 'Failed to load Sheet.', true);
       }
     }
@@ -830,7 +898,8 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (ev) {
-        compressDataUrl(ev.target.result, 1280, 0.78, function (compressed) {
+        // 800px / 0.62 JPEG cuts upload size ~5x for much faster Drive saves
+        compressDataUrl(ev.target.result, 800, 0.62, function (compressed) {
           setPhoto(compressed, 'image/jpeg');
         });
       };
@@ -846,7 +915,7 @@
           if (!blob) continue;
           const reader = new FileReader();
           reader.onload = function (ev) {
-            compressDataUrl(ev.target.result, 1280, 0.78, function (compressed) {
+            compressDataUrl(ev.target.result, 800, 0.62, function (compressed) {
               setPhoto(compressed, 'image/jpeg');
               closeCamera();
               showToast('Photo pasted from clipboard.');
@@ -869,7 +938,7 @@
       if (!file || file.type.indexOf('image/') !== 0) return;
       const reader = new FileReader();
       reader.onload = function (ev) {
-        compressDataUrl(ev.target.result, 1280, 0.78, function (compressed) {
+        compressDataUrl(ev.target.result, 800, 0.62, function (compressed) {
           setPhoto(compressed, 'image/jpeg');
         });
       };
@@ -962,7 +1031,7 @@
       const canvas = document.getElementById('camera-canvas');
       let w = video.videoWidth;
       let h = video.videoHeight;
-      const maxDim = 1280;
+      const maxDim = 800;
       if (w > maxDim || h > maxDim) {
         if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
         else { w = Math.round((w * maxDim) / h); h = maxDim; }
@@ -970,7 +1039,7 @@
       canvas.width = w;
       canvas.height = h;
       canvas.getContext('2d').drawImage(video, 0, 0, w, h);
-      setPhoto(canvas.toDataURL('image/jpeg', 0.78), 'image/jpeg');
+      setPhoto(canvas.toDataURL('image/jpeg', 0.62), 'image/jpeg');
       closeCamera();
     }
 
@@ -984,30 +1053,92 @@
       document.getElementById('tid').focus();
     }
 
-    async function submitEntry(e) {
-      e.preventDefault();
-      const btn = document.getElementById('btn-save');
-      btn.disabled = true;
-      btn.textContent = 'Saving to Sheet...';
-      try {
-        const res = await apiPost({
-          action: 'save',
-          fc: document.getElementById('fc').value.trim().toUpperCase(),
-          tid: document.getElementById('tid').value.trim().toUpperCase(),
-          category: document.getElementById('category').value,
-          item: document.getElementById('item').value.trim(),
-          qty: Math.max(1, parseInt(document.getElementById('qty').value, 10) || 1),
-          photoBase64: currentPhotoBase64,
-          photoMimeType: currentPhotoMime,
-        });
-        showToast('Saved ' + (res.record ? res.record.recordId : 'entry') + ' to Google Sheet.');
-        resetEntryForm();
-      } catch (err) {
-        showToast(err.message || 'Failed to save entry.', true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Save Entry';
+    async function processSaveQueue() {
+      if (isProcessingQueue || saveQueue.length === 0) {
+        updateQueueStatus();
+        return;
       }
+      isProcessingQueue = true;
+      updateQueueStatus();
+
+      while (saveQueue.length > 0) {
+        const job = saveQueue.shift();
+        updateQueueStatus();
+        try {
+          const res = await apiPost(job);
+          if (res.record) {
+            const idx = allRows.findIndex((r) => r.recordId === job.recordId);
+            if (idx > -1) allRows[idx] = res.record;
+            saveCachedRows();
+          }
+          showToast('Saved ' + job.tid + ' to Google Sheet.');
+        } catch (err) {
+          failedQueue.push(job);
+          showToast('Sync failed for ' + job.tid + ': ' + (err.message || 'Check API URL'), true);
+        }
+      }
+
+      isProcessingQueue = false;
+      updateQueueStatus();
+    }
+
+    function retryFailedQueue() {
+      while (failedQueue.length > 0) {
+        saveQueue.push(failedQueue.shift());
+      }
+      processSaveQueue();
+    }
+
+    function submitEntry(e) {
+      e.preventDefault();
+      if (!getApiUrl()) {
+        openSettings();
+        showToast('Set your Google Sheet API URL first.', true);
+        return;
+      }
+
+      const recordId = makeRecordId();
+      const timestamp = formatNow();
+      const fc = document.getElementById('fc').value.trim().toUpperCase();
+      const tid = document.getElementById('tid').value.trim().toUpperCase();
+      const category = document.getElementById('category').value;
+      const item = document.getElementById('item').value.trim();
+      const qty = Math.max(1, parseInt(document.getElementById('qty').value, 10) || 1);
+      const photoBase64 = currentPhotoBase64;
+      const photoMimeType = currentPhotoMime;
+
+      // 1) Update local list & cache IMMEDIATELY (0ms feedback)
+      allRows.unshift({
+        timestamp: timestamp,
+        recordId: recordId,
+        fc: fc,
+        tid: tid,
+        category: category,
+        item: item,
+        qty: qty,
+        photoUrl: '',
+        status: 'Logged',
+      });
+      saveCachedRows();
+
+      // 2) Clear form right away so operator can immediately scan the next orphan
+      resetEntryForm();
+      showToast('Added ' + tid + ' — saving to Sheet...');
+
+      // 3) Upload to Google Sheet + Drive in background queue
+      saveQueue.push({
+        action: 'save',
+        recordId: recordId,
+        timestamp: timestamp,
+        fc: fc,
+        tid: tid,
+        category: category,
+        item: item,
+        qty: qty,
+        photoBase64: photoBase64,
+        photoMimeType: photoMimeType,
+      });
+      processSaveQueue();
     }
 
     function updateSelectedCounts() {
@@ -1067,27 +1198,34 @@
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
     }
 
-    async function submitPack() {
+    function submitPack() {
       if (!selectedPackIds.size) { showToast('Select at least one item to pack.', true); return; }
       const packId = document.getElementById('pack-id').value.trim().toUpperCase();
       if (!packId) { showToast('Enter a Box / Pack ID.', true); document.getElementById('pack-id').focus(); return; }
-      const btn = document.getElementById('btn-pack-submit');
-      btn.disabled = true;
-      try {
-        const res = await apiPost({
-          action: 'pack',
-          recordIds: Array.from(selectedPackIds),
-          packId: packId,
-          packedBy: document.getElementById('packed-by').value.trim() || 'Operator',
+      const packedBy = document.getElementById('packed-by').value.trim() || 'Operator';
+      const ids = Array.from(selectedPackIds);
+      const idSet = new Set(ids);
+      const packedAt = formatNow();
+
+      // Optimistic instant UI update
+      allRows = allRows.map((r) => idSet.has(r.recordId) && r.status === 'Logged'
+        ? Object.assign({}, r, { status: 'Packed', packId: packId, packedBy: packedBy, packedAt: packedAt })
+        : r
+      );
+      saveCachedRows();
+      selectedPackIds.clear();
+      document.getElementById('pack-id').value = '';
+      updateSelectedCounts();
+      renderPackTable();
+      renderDepartTable();
+      showToast('Packed ' + ids.length + ' item(s) into ' + packId + ' — syncing...');
+
+      apiPost({ action: 'pack', recordIds: ids, packId: packId, packedBy: packedBy })
+        .then((res) => showToast('Confirmed ' + res.updatedCount + ' item(s) packed in Sheet.'))
+        .catch((err) => {
+          showToast('Pack sync failed: ' + (err.message || 'Error'), true);
+          refreshSheet('pack');
         });
-        showToast('Packed ' + res.updatedCount + ' item(s) into ' + packId + '.');
-        document.getElementById('pack-id').value = '';
-        await refreshSheet('pack');
-      } catch (err) {
-        showToast(err.message || 'Pack failed.', true);
-      } finally {
-        btn.disabled = false;
-      }
     }
 
     function setDepartFilter(filter) {
@@ -1146,28 +1284,34 @@
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
     }
 
-    async function submitDepart() {
+    function submitDepart() {
       if (!selectedDepartIds.size) { showToast('Select at least one packed item.', true); return; }
       const manifestNo = document.getElementById('manifest-no').value.trim().toUpperCase();
       if (!manifestNo) { showToast('Enter a Manifest / Vehicle No.', true); document.getElementById('manifest-no').focus(); return; }
-      const btn = document.getElementById('btn-depart-submit');
-      btn.disabled = true;
-      try {
-        const res = await apiPost({
-          action: 'depart',
-          recordIds: Array.from(selectedDepartIds),
-          manifestNo: manifestNo,
-          destination: document.getElementById('destination').value.trim() || 'Return Center',
-          departedBy: document.getElementById('departed-by').value.trim() || 'Operator',
+      const destination = document.getElementById('destination').value.trim() || 'Return Center';
+      const departedBy = document.getElementById('departed-by').value.trim() || 'Operator';
+      const ids = Array.from(selectedDepartIds);
+      const idSet = new Set(ids);
+      const departedAt = formatNow();
+
+      // Optimistic instant UI update
+      allRows = allRows.map((r) => idSet.has(r.recordId) && r.status === 'Packed'
+        ? Object.assign({}, r, { status: 'Departed', manifestNo: manifestNo, destination: destination, departedBy: departedBy, departedAt: departedAt })
+        : r
+      );
+      saveCachedRows();
+      selectedDepartIds.clear();
+      document.getElementById('manifest-no').value = '';
+      updateSelectedCounts();
+      renderDepartTable();
+      showToast('Departed ' + ids.length + ' item(s) on ' + manifestNo + ' — syncing...');
+
+      apiPost({ action: 'depart', recordIds: ids, manifestNo: manifestNo, destination: destination, departedBy: departedBy })
+        .then((res) => showToast('Confirmed ' + res.updatedCount + ' item(s) departed in Sheet.'))
+        .catch((err) => {
+          showToast('Depart sync failed: ' + (err.message || 'Error'), true);
+          refreshSheet('depart');
         });
-        showToast('Departed ' + res.updatedCount + ' item(s) on ' + manifestNo + '.');
-        document.getElementById('manifest-no').value = '';
-        await refreshSheet('depart');
-      } catch (err) {
-        showToast(err.message || 'Depart failed.', true);
-      } finally {
-        btn.disabled = false;
-      }
     }
 
     function exportCsv() {
