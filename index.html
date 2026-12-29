@@ -925,10 +925,7 @@
                   </div>
                   <div>
                     <label for="pack-id">Box / Pack ID</label>
-                    <div style="display:flex;gap:6px;">
-                      <input id="pack-id" type="text" class="mono input-sm" placeholder="BOX-JPX2-001" />
-                      <button type="button" class="btn btn-outline btn-sm" style="min-height:40px;" onclick="suggestBoxId()">Auto</button>
-                    </div>
+                    <input id="pack-id" type="text" class="mono input-sm" placeholder="BOX-JPX2-001" />
                   </div>
                   <div>
                     <label for="packed-by">Packed By</label>
@@ -2076,11 +2073,6 @@
       }
       const saveBtn = document.getElementById('btn-save');
       if (saveBtn) saveBtn.focus();
-    }
-
-    function suggestBoxId() {
-      const suffix = Math.floor(100 + Math.random() * 899);
-      document.getElementById('pack-id').value = 'BOX-JPX2-' + suffix;
     }
 
     function setPhoto(dataUrl, mime) {
