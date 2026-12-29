@@ -414,7 +414,7 @@
     .toolbar-grid-pack { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: end; }
     .toolbar-grid-depart { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: end; }
     @media (min-width: 900px) {
-      .toolbar-grid-pack { grid-template-columns: 1.5fr 1.1fr 0.9fr auto; }
+      .toolbar-grid-pack { grid-template-columns: minmax(0, 420px) auto; justify-content: space-between; }
       .toolbar-grid-depart { grid-template-columns: 1.2fr 0.95fr 0.95fr 0.9fr auto; }
     }
     .toolbar-users {
@@ -446,6 +446,14 @@
       border-bottom: 1px solid var(--border); white-space: nowrap;
     }
     .table-compact th { background: transparent; padding: 10px 8px; }
+    .sort-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 0; background: transparent; padding: 0; cursor: pointer;
+      font: inherit; font-weight: 600; color: inherit; white-space: nowrap;
+    }
+    .sort-btn:hover { color: var(--ink); }
+    .sort-btn.active { color: #b45309; }
+    .sort-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
     .table-compact td { padding: 11px 8px; font-size: 12px; }
     tbody tr:hover { background: #f8fafc; }
     tbody tr.row-selected { background: rgba(255, 251, 235, 0.75); }
@@ -931,16 +939,8 @@
                       <input id="pack-search" type="text" class="mono input-sm" placeholder="Search TID, item (Enter selects)" oninput="renderPackTable()" onkeydown="handlePackScanEnter(event)" />
                     </div>
                   </div>
-                  <div>
-                    <label for="pack-id">Box / Pack ID</label>
-                    <input id="pack-id" type="text" class="mono input-sm" placeholder="BOX-JPX2-001" />
-                  </div>
-                  <div>
-                    <label for="packed-by">Packed By</label>
-                    <input id="packed-by" type="text" class="input-sm" placeholder="Name / ID" />
-                  </div>
                   <div style="display:flex;gap:8px;">
-                    <button type="button" id="btn-pack-submit" class="btn btn-primary" style="min-height:40px;width:100%;" onclick="submitPack()">Pack Selected (<span id="pack-count">0</span>)</button>
+                    <button type="button" id="btn-pack-submit" class="btn btn-primary" style="min-height:40px;width:100%;" onclick="openMakeBoxModal()">Make Box (<span id="pack-count">0</span>)</button>
                   </div>
                 </div>
                 <div id="pack-qty-summary" class="hidden tabular" style="margin-top:10px;font-size:12px;color:var(--muted);"></div>
@@ -980,12 +980,12 @@
                     </div>
                   </div>
                   <div id="wrap-manifest">
-                    <label for="manifest-no">Manifest / Vehicle</label>
-                    <input id="manifest-no" type="text" class="mono input-sm" placeholder="MAN-2026-01" />
+                    <label for="manifest-no">Vehicle No.</label>
+                    <input id="manifest-no" type="text" class="mono input-sm" placeholder="Enter Vehicle No." />
                   </div>
                   <div id="wrap-destination">
-                    <label for="destination">Destination</label>
-                    <input id="destination" type="text" class="input-sm" value="Return Center" placeholder="Return Center" />
+                    <label for="destination">Invoice No.</label>
+                    <input id="destination" type="text" class="input-sm" value="" placeholder="Enter Invoice No." />
                   </div>
                   <div id="wrap-departed-by">
                     <label for="departed-by">Departed By</label>
@@ -1169,6 +1169,29 @@
     </div>
   </div>
 
+  <!-- MAKE BOX MODAL -->
+  <div id="make-box-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Make Box">
+    <div class="modal modal-light" style="max-width:420px;">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:15px;font-weight:700;">Make Box</div>
+          <div id="make-box-summary" style="font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;"></div>
+        </div>
+        <button type="button" class="icon-close" onclick="closeMakeBoxModal()" aria-label="Close make box modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label for="pack-id">Scan or Enter Box / Pack ID</label>
+        <input id="pack-id" type="text" class="mono" placeholder="BOX-JPX2-001" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPack();}" />
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeMakeBoxModal()">Cancel</button>
+        <button type="button" class="btn btn-amber" onclick="submitPack()">Confirm Box</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ADMIN-ONLY API SETTINGS MODAL -->
   <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Sheet API settings">
     <div class="modal modal-light">
@@ -1217,6 +1240,8 @@
     let departFilter = 'Packed';
     let deleteTargetUserId = '';
     const selectedPackIds = new Set();
+    let packSortKey = '';
+    let packSortDir = 'asc';
     const selectedDepartIds = new Set();
     const saveQueue = [];
     const failedQueue = [];
@@ -1515,7 +1540,6 @@
       document.getElementById('tab-depart').classList.toggle('hidden', !showDepart);
       document.getElementById('nav-group-ops').classList.toggle('hidden', !(showEntry || showPack || showDepart));
 
-      document.getElementById('packed-by').value = currentUser.name || '';
       document.getElementById('departed-by').value = currentUser.name || '';
 
       updateNavCounts();
@@ -2534,12 +2558,46 @@
       }
     }
 
+    function togglePackSort(key) {
+      if (packSortKey !== key) {
+        packSortKey = key;
+        packSortDir = 'asc';
+      } else if (packSortDir === 'asc') {
+        packSortDir = 'desc';
+      } else {
+        packSortKey = '';
+        packSortDir = 'asc';
+      }
+      renderPackTable();
+    }
+
+    function renderSortIcon(key) {
+      if (packSortKey !== key) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>';
+      }
+      if (packSortDir === 'asc') {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>';
+      }
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+    }
+
     function renderPackTable() {
       const box = document.getElementById('pack-table-container');
       const q = document.getElementById('pack-search').value.trim().toLowerCase();
       const rows = allRows.filter((r) => r.status === 'Logged' && (
         !q || r.tid.toLowerCase().includes(q) || (r.toteId || '').toLowerCase().includes(q) || r.item.toLowerCase().includes(q) || (r.reason || '').toLowerCase().includes(q) || r.category.toLowerCase().includes(q)
       ));
+
+      if (packSortKey) {
+        const dir = packSortDir === 'asc' ? 1 : -1;
+        rows.sort((a, b) => {
+          const valA = String(packSortKey === 'tote' ? (a.toteId || '') : (a.category || '')).trim();
+          const valB = String(packSortKey === 'tote' ? (b.toteId || '') : (b.category || '')).trim();
+          if (!valA && valB) return 1;
+          if (valA && !valB) return -1;
+          return valA.localeCompare(valB, undefined, { numeric: true, sensitivity: 'base' }) * dir;
+        });
+      }
 
       updateSelectedCounts();
 
@@ -2555,21 +2613,25 @@
         const reasonHtml = r.reason ? '<div style="font-size:11px;color:var(--danger-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Reason: ' + escapeHtml(r.reason) + '</div>' : '';
         return '<tr class="row-click' + (isSel ? ' row-selected' : '') + '" data-pack-row="' + escapeHtml(r.recordId) + '">' +
           '<td><input type="checkbox" data-pack-id="' + escapeHtml(r.recordId) + '" ' + (isSel ? 'checked' : '') + ' aria-label="Select ' + escapeHtml(r.tid) + '" /></td>' +
-          '<td class="mono" style="font-weight:600;color:var(--ink);">' + escapeHtml(r.tid) + '</td>' +
-          '<td class="' + (isDispose ? 'st-dispose' : 'st-orphan') + '">' + (isDispose ? 'Dispose' : 'Orphan') + '</td>' +
-          '<td class="mono" style="color:var(--ink-2);">' + escapeHtml(r.toteId || '-') + '</td>' +
-          '<td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td>' +
+          '<td class="mono" style="font-weight:600;color:var(--ink);">' + escapeHtml(r.toteId || '-') + '</td>' +
           '<td style="color:var(--ink-2);">' + escapeHtml(r.category) + '</td>' +
+          '<td class="mono" style="font-weight:600;color:var(--ink);">' + escapeHtml(r.tid) + '</td>' +
           '<td class="cell-truncate" style="color:var(--ink-2);" title="' + escapeHtml(r.item) + '"><div>' + escapeHtml(r.item) + '</div>' + reasonHtml + '</td>' +
-          '<td class="mono text-right" style="font-weight:600;">' + (Number(r.qty) || 1) + '</td>' +
+          '<td class="mono text-right" style="font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;">' + (Number(r.qty) || 1) + '</td>' +
           '<td>' + renderDriveLink(r.photoUrl, 'View') + '</td>' +
+          '<td class="' + (isDispose ? 'st-dispose' : 'st-orphan') + '">' + (isDispose ? 'Dispose' : 'Orphan') + '</td>' +
+          '<td class="mono" style="color:var(--muted);">' + escapeHtml(r.fc) + '</td>' +
           '<td class="mono" style="font-size:12px;color:var(--muted);white-space:nowrap;">' + escapeHtml(r.timestamp) + '</td>' +
           '</tr>';
       }).join('');
 
+      const toteAria = packSortKey === 'tote' ? (packSortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+      const catAria = packSortKey === 'category' ? (packSortDir === 'asc' ? 'ascending' : 'descending') : 'none';
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' +
         '<th style="width:42px;"><input type="checkbox" id="pack-select-all" ' + (allSelected ? 'checked' : '') + ' aria-label="Select all visible items" /></th>' +
-        '<th>TID</th><th>Type</th><th>Tote</th><th>FC</th><th>Category</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Logged</th>' +
+        '<th aria-sort="' + toteAria + '"><button type="button" class="sort-btn' + (packSortKey === 'tote' ? ' active' : '') + '" onclick="togglePackSort(\'tote\')">Tote ' + renderSortIcon('tote') + '</button></th>' +
+        '<th aria-sort="' + catAria + '"><button type="button" class="sort-btn' + (packSortKey === 'category' ? ' active' : '') + '" onclick="togglePackSort(\'category\')">Category ' + renderSortIcon('category') + '</button></th>' +
+        '<th>TID</th><th>Item</th><th class="text-right">Qty</th><th>Photo</th><th>Type</th><th>FC</th><th>Logged At</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
 
       const selectAllEl = document.getElementById('pack-select-all');
@@ -2610,12 +2672,32 @@
       });
     }
 
+    function openMakeBoxModal() {
+      if (!canUse('pack')) { showToast('You do not have permission to pack.', true); return; }
+      if (!selectedPackIds.size) { showToast('Select at least one item to make a box.', true); return; }
+      let totalQty = 0;
+      allRows.forEach((r) => {
+        if (selectedPackIds.has(r.recordId) && r.status === 'Logged') totalQty += (Number(r.qty) || 1);
+      });
+      const sumEl = document.getElementById('make-box-summary');
+      if (sumEl) sumEl.textContent = selectedPackIds.size + ' item(s) selected · ' + totalQty + ' total units';
+      const inputEl = document.getElementById('pack-id');
+      if (inputEl) inputEl.value = '';
+      document.getElementById('make-box-modal').classList.add('open');
+      setTimeout(() => { if (inputEl) inputEl.focus(); }, 40);
+    }
+
+    function closeMakeBoxModal() {
+      document.getElementById('make-box-modal').classList.remove('open');
+    }
+
     function submitPack() {
       if (!canUse('pack')) { showToast('You do not have permission to pack.', true); return; }
-      if (!selectedPackIds.size) { showToast('Select at least one item to pack.', true); return; }
-      const packId = document.getElementById('pack-id').value.trim().toUpperCase();
-      if (!packId) { showToast('Enter a Box / Pack ID.', true); document.getElementById('pack-id').focus(); return; }
-      const packedBy = document.getElementById('packed-by').value.trim() || (currentUser && currentUser.name) || 'Operator';
+      if (!selectedPackIds.size) { showToast('Select at least one item to make a box.', true); closeMakeBoxModal(); return; }
+      const packIdEl = document.getElementById('pack-id');
+      const packId = packIdEl ? packIdEl.value.trim().toUpperCase() : '';
+      if (!packId) { showToast('Scan or enter a Box / Pack ID.', true); if (packIdEl) packIdEl.focus(); return; }
+      const packedBy = (currentUser && currentUser.name) || 'Operator';
       const ids = Array.from(selectedPackIds);
       const idSet = new Set(ids);
       const packedAt = formatNow();
@@ -2626,7 +2708,8 @@
       );
       saveCachedRows();
       selectedPackIds.clear();
-      document.getElementById('pack-id').value = '';
+      if (packIdEl) packIdEl.value = '';
+      closeMakeBoxModal();
       updateSelectedCounts();
       updateNavCounts();
       renderPackTable();
@@ -2708,7 +2791,7 @@
       const selHead = showSel
         ? '<th style="width:42px;"><input type="checkbox" id="depart-select-all" ' + (allSelected ? 'checked' : '') + ' aria-label="Select all visible items" /></th>'
         : '';
-      const infoHead = showSel ? 'Packed By' : 'Manifest / Destination';
+      const infoHead = showSel ? 'Packed By' : 'Vehicle / Invoice No.';
       box.innerHTML = '<div class="table-wrap"><table><thead><tr>' + selHead +
         '<th>Box ID</th><th>TID</th><th>Type</th><th>Tote</th><th>Item</th><th class="text-right">Qty</th><th>Status</th><th>' + infoHead + '</th><th>Photo</th><th>Updated</th>' +
         '</tr></thead><tbody>' + body + '</tbody></table></div>';
@@ -2757,8 +2840,8 @@
       if (!canUse('depart')) { showToast('You do not have permission to depart.', true); return; }
       if (!selectedDepartIds.size) { showToast('Select at least one packed item.', true); return; }
       const manifestNo = document.getElementById('manifest-no').value.trim().toUpperCase();
-      if (!manifestNo) { showToast('Enter a Manifest / Vehicle No.', true); document.getElementById('manifest-no').focus(); return; }
-      const destination = document.getElementById('destination').value.trim() || 'Return Center';
+      if (!manifestNo) { showToast('Enter a Vehicle No.', true); document.getElementById('manifest-no').focus(); return; }
+      const destination = document.getElementById('destination').value.trim();
       const departedBy = document.getElementById('departed-by').value.trim() || (currentUser && currentUser.name) || 'Operator';
       const ids = Array.from(selectedDepartIds);
       const idSet = new Set(ids);
@@ -2771,6 +2854,7 @@
       saveCachedRows();
       selectedDepartIds.clear();
       document.getElementById('manifest-no').value = '';
+      document.getElementById('destination').value = '';
       updateSelectedCounts();
       updateNavCounts();
       renderDepartTable();
@@ -2792,7 +2876,7 @@
         showToast('No records loaded yet.', true);
         return;
       }
-      const headers = ['Timestamp','Record ID','FC','TID','Category','Item','Qty','Photo URL','Status','Box / Pack ID','Packed By','Packed At','Manifest / Vehicle','Destination','Departed By','Departed At','Logged By','Entry Type','Tote ID','Reason (Remarks)'];
+      const headers = ['Timestamp','Record ID','FC','TID','Category','Item','Qty','Photo URL','Status','Box / Pack ID','Packed By','Packed At','Vehicle No.','Invoice No.','Departed By','Departed At','Logged By','Entry Type','Tote ID','Reason (Remarks)'];
       const esc = (v) => {
         const s = String(v == null ? '' : v);
         return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
