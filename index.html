@@ -578,6 +578,54 @@
     }
     .icon-close:hover { background: #f1f5f9; color: var(--ink); }
     .modal:not(.modal-light) .icon-close:hover { background: #1e293b; color: #fff; }
+    .created-boxes-card {
+      background: var(--surface); border: 1px solid #fcd34d;
+      border-radius: 12px; overflow: hidden; margin-bottom: 20px;
+    }
+    .created-boxes-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 20px; background: #fffbeb; border-bottom: 1px solid #fde68a;
+    }
+    .created-boxes-head h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+    .created-boxes-count { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600; color: #92400e; }
+    .box-label-barcode { text-align: center; padding-bottom: 12px; }
+    .box-label-number {
+      font-family: 'IBM Plex Mono', monospace; font-size: 40px; font-weight: 800;
+      letter-spacing: -0.02em; text-align: center; color: #000;
+      border-bottom: 2px solid #0f172a; padding-bottom: 14px; word-break: break-all;
+    }
+    .box-label-grid {
+      display: grid; grid-template-columns: 1.5fr 1fr;
+      border: 2px solid #0f172a; margin-top: 14px;
+    }
+    .box-label-cats { padding: 14px; border-right: 2px solid #0f172a; }
+    .box-label-kicker {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: #334155; margin-bottom: 8px;
+    }
+    .box-label-cats ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .box-label-cats li { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; color: #000; }
+    .box-label-total {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 16px; text-align: center;
+    }
+    .box-label-total-num {
+      font-family: 'IBM Plex Mono', monospace; font-size: 56px; font-weight: 800;
+      line-height: 1; color: #000;
+    }
+    @media print {
+      @page { margin: 8mm; }
+      body.printing-box-label * { visibility: hidden !important; }
+      body.printing-box-label #box-print-sheet,
+      body.printing-box-label #box-print-sheet * { visibility: visible !important; }
+      body.printing-box-label #box-print-sheet {
+        position: fixed !important; top: 0 !important; left: 0 !important; width: 100% !important;
+        max-width: none !important; margin: 0 !important; padding: 18px !important;
+        border: 2px solid #000 !important; border-radius: 0 !important; box-shadow: none !important;
+        background: #fff !important; color: #000 !important;
+      }
+      body.printing-box-label .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -929,6 +977,14 @@
               </div>
             </div>
 
+            <div id="created-boxes-card" class="created-boxes-card hidden">
+              <div class="created-boxes-head">
+                <h2>Boxes Ready to Print &amp; Pack</h2>
+                <span id="created-boxes-count" class="created-boxes-count">0 boxes</span>
+              </div>
+              <div id="created-boxes-container"></div>
+            </div>
+
             <div class="card">
               <div class="toolbar-bar">
                 <div class="toolbar-grid-pack">
@@ -1192,6 +1248,17 @@
     </div>
   </div>
 
+  <!-- PRINT BOX LABEL MODAL -->
+  <div id="print-box-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Print Box Label">
+    <div id="box-print-sheet" class="modal modal-light" style="max-width:560px;max-height:90vh;overflow-y:auto;padding:24px;">
+      <div id="box-print-content"></div>
+      <div class="no-print" style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--border);padding-top:14px;margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="closePrintBoxModal()">Close</button>
+        <button type="button" class="btn btn-amber" onclick="printBoxLabel()">Print Again</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ADMIN-ONLY API SETTINGS MODAL -->
   <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Sheet API settings">
     <div class="modal modal-light">
@@ -1242,6 +1309,20 @@
     const selectedPackIds = new Set();
     let packSortKey = '';
     let packSortDir = 'asc';
+    const FINALIZED_BOXES_KEY = 'orphan_desk_finalized_boxes_v1';
+    let finalizedBoxIds = (function () {
+      try {
+        const s = localStorage.getItem(FINALIZED_BOXES_KEY);
+        if (s) {
+          const arr = JSON.parse(s);
+          if (Array.isArray(arr)) return arr.filter((x) => typeof x === 'string');
+        }
+      } catch (e) {}
+      return [];
+    })();
+    function saveFinalizedBoxIds() {
+      try { localStorage.setItem(FINALIZED_BOXES_KEY, JSON.stringify(finalizedBoxIds)); } catch (e) {}
+    }
     const selectedDepartIds = new Set();
     const saveQueue = [];
     const failedQueue = [];
@@ -2581,7 +2662,162 @@
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
     }
 
+    const CODE39_MAP = {
+      '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw',
+      '5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn',
+      A:'wnnnnwnnw',B:'nnwnnwnnw',C:'wnwnnwnnn',D:'nnnnwwnnw',E:'wnnnwwnnn',F:'nnwnwwnnn',
+      G:'nnnnnwwnw',H:'wnnnnwwnn',I:'nnwnnwwnn',J:'nnnnwwwnn',K:'wnnnnnnww',L:'nnwnnnnww',
+      M:'wnwnnnnwn',N:'nnnnwnnww',O:'wnnnwnnwn',P:'nnwnwnnwn',Q:'nnnnnnwww',R:'wnnnnnwwn',
+      S:'nnwnnnwwn',T:'nnnnwnwwn',U:'wwnnnnnnw',V:'nwwnnnnnw',W:'wwwnnnnnn',X:'nwnnwnnnw',
+      Y:'wwnnwnnnn',Z:'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn',
+      '$':'nwnwnwnnn','/':'nwnwnnnwn','+':'nwnnnwnwn','%':'nnnwnwnwn','*':'nwnnwnwnn'
+    };
+
+    function buildCode39Svg(rawVal) {
+      const clean = String(rawVal || '').toUpperCase().split('').filter((ch) => ch !== '*' && Object.prototype.hasOwnProperty.call(CODE39_MAP, ch)).join('');
+      const txt = '*' + (clean || 'BOX') + '*';
+      let x = 10;
+      const rects = [];
+      for (let i = 0; i < txt.length; i++) {
+        const pat = CODE39_MAP[txt[i]];
+        for (let j = 0; j < pat.length; j++) {
+          const w = pat[j] === 'w' ? 5 : 2;
+          if (j % 2 === 0) rects.push('<rect x="' + x + '" y="4" width="' + w + '" height="56" fill="#000"/>');
+          x += w;
+        }
+        x += 2;
+      }
+      const totalW = x + 8;
+      return '<svg viewBox="0 0 ' + totalW + ' 80" preserveAspectRatio="none" style="height:92px;width:100%;max-width:440px;" role="img" aria-label="Barcode ' + escapeHtml(rawVal) + '">' + rects.join('') + '</svg>';
+    }
+
+    function getActivePackBoxes() {
+      const finalizedSet = new Set(finalizedBoxIds);
+      const grouped = new Map();
+      allRows.forEach((r) => {
+        if (r.status !== 'Packed') return;
+        const boxNo = String(r.packId || '').trim().toUpperCase();
+        if (!boxNo || finalizedSet.has(boxNo)) return;
+        if (!grouped.has(boxNo)) grouped.set(boxNo, []);
+        grouped.get(boxNo).push(r);
+      });
+      return Array.from(grouped.entries()).map(([packId, items]) => {
+        const catMap = new Map();
+        let totalQty = 0;
+        let latestAt = '';
+        items.forEach((it) => {
+          const q = Number(it.qty) || 0;
+          totalQty += q;
+          catMap.set(it.category, (catMap.get(it.category) || 0) + q);
+          const ts = it.packedAt || it.timestamp || '';
+          if (ts > latestAt) latestAt = ts;
+        });
+        const first = items[0];
+        return {
+          packId: packId,
+          fc: first.fc || 'JPX2',
+          totalQty: totalQty,
+          itemCount: items.length,
+          packedBy: first.packedBy || 'Operator',
+          packedAt: latestAt,
+          items: items,
+          categories: Array.from(catMap.entries()).map(([category, qty]) => ({ category: category, qty: qty }))
+        };
+      }).sort((a, b) => b.packedAt.localeCompare(a.packedAt));
+    }
+
+    function renderPackBoxes() {
+      const card = document.getElementById('created-boxes-card');
+      const box = document.getElementById('created-boxes-container');
+      const countEl = document.getElementById('created-boxes-count');
+      if (!card || !box) return;
+      const list = getActivePackBoxes();
+      if (!list.length) {
+        card.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      card.classList.remove('hidden');
+      if (countEl) countEl.textContent = list.length + ' box' + (list.length === 1 ? '' : 'es');
+      const rowsHtml = list.map((b) =>
+        '<tr>' +
+          '<td><div class="mono" style="font-size:14px;font-weight:700;color:var(--ink);">' + escapeHtml(b.packId) + '</div>' +
+          '<div style="font-size:12px;color:var(--muted);">' + escapeHtml(b.fc) + ' &middot; ' + b.itemCount + ' item' + (b.itemCount === 1 ? '' : 's') + '</div></td>' +
+          '<td class="mono text-right" style="font-size:18px;font-weight:700;color:var(--ink);white-space:nowrap;">' + b.totalQty + '</td>' +
+          '<td class="text-right" style="white-space:nowrap;">' +
+            '<div style="display:inline-flex;gap:8px;align-items:center;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-print-box="' + escapeHtml(b.packId) + '">Print</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-finalize-box="' + escapeHtml(b.packId) + '">Pack Box</button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>'
+      ).join('');
+      box.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Box Number</th><th class="text-right">Qty</th><th class="text-right">Action</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+
+      box.querySelectorAll('[data-print-box]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          openPrintBoxModal(btn.getAttribute('data-print-box'));
+        });
+      });
+      box.querySelectorAll('[data-finalize-box]').forEach((btn) => {
+        btn.addEventListener('click', function () {
+          finalizePackBox(btn.getAttribute('data-finalize-box'));
+        });
+      });
+    }
+
+    function openPrintBoxModal(boxId) {
+      const target = getActivePackBoxes().find((b) => b.packId === boxId);
+      if (!target) return;
+      const catItems = target.categories.map((c) =>
+        '<li><span>' + escapeHtml(c.category) + '</span><span class="mono" style="font-weight:700;">' + c.qty + '</span></li>'
+      ).join('');
+      document.getElementById('box-print-content').innerHTML =
+        '<div class="box-label-barcode">' + buildCode39Svg(target.packId) + '</div>' +
+        '<div class="box-label-number">' + escapeHtml(target.packId) + '</div>' +
+        '<div class="box-label-grid">' +
+          '<div class="box-label-cats">' +
+            '<div class="box-label-kicker" style="border-bottom:1px solid #cbd5e1;padding-bottom:4px;">Categories</div>' +
+            '<ul>' + catItems + '</ul>' +
+          '</div>' +
+          '<div class="box-label-total">' +
+            '<div class="box-label-kicker">Total Qty</div>' +
+            '<div class="box-label-total-num">' + target.totalQty + '</div>' +
+          '</div>' +
+        '</div>';
+      document.getElementById('print-box-modal').classList.add('open');
+      setTimeout(function () { printBoxLabel(); }, 80);
+    }
+
+    function closePrintBoxModal() {
+      document.getElementById('print-box-modal').classList.remove('open');
+    }
+
+    function printBoxLabel() {
+      document.body.classList.add('printing-box-label');
+      const cleanup = function () {
+        document.body.classList.remove('printing-box-label');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(function () {
+        window.print();
+        setTimeout(cleanup, 600);
+      }, 50);
+    }
+
+    function finalizePackBox(boxId) {
+      const target = getActivePackBoxes().find((b) => b.packId === boxId);
+      if (!finalizedBoxIds.includes(boxId)) {
+        finalizedBoxIds.push(boxId);
+        saveFinalizedBoxIds();
+      }
+      renderPackBoxes();
+      showToast('Box ' + boxId + ' packed' + (target ? ' (' + target.totalQty + ' units)' : '') + ' and ready in Depart Orphan.');
+    }
+
     function renderPackTable() {
+      renderPackBoxes();
       const box = document.getElementById('pack-table-container');
       const q = document.getElementById('pack-search').value.trim().toLowerCase();
       const rows = allRows.filter((r) => r.status === 'Logged' && (
@@ -2707,6 +2943,8 @@
         : r
       );
       saveCachedRows();
+      finalizedBoxIds = finalizedBoxIds.filter((id) => id !== packId);
+      saveFinalizedBoxIds();
       selectedPackIds.clear();
       if (packIdEl) packIdEl.value = '';
       closeMakeBoxModal();
