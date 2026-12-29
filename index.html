@@ -233,6 +233,14 @@
     .page-title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
     .page-desc { margin: 4px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
     .page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .btn-invoice {
+      border: 1px solid #fcd34d; background: #fffbeb; color: #78350f;
+      min-height: 36px; padding: 6px 14px; font-size: 12px; font-weight: 600;
+      border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; white-space: nowrap; transition: background 0.15s;
+    }
+    .btn-invoice:hover { background: #fef3c7; }
+    .btn-invoice svg { width: 15px; height: 15px; color: #b45309; flex-shrink: 0; }
     .stack { display: flex; flex-direction: column; gap: 20px; }
 
     /* Cards & Dividers */
@@ -948,10 +956,16 @@
                 <h1 class="page-title">Depart Orphan</h1>
                 <p class="page-desc">Dispatch packed orphan boxes on a manifest or review full departure history.</p>
               </div>
-              <div class="seg-tabs">
-                <button type="button" id="sub-Packed" class="active" onclick="setDepartFilter('Packed')">Packed (0)</button>
-                <button type="button" id="sub-Departed" onclick="setDepartFilter('Departed')">Departed (0)</button>
-                <button type="button" id="sub-All" onclick="setDepartFilter('All')">All (0)</button>
+              <div class="page-actions">
+                <button type="button" id="btn-generate-invoice" class="btn-invoice" onclick="generateInvoiceExcel()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+                  Generate Invoice Excel
+                </button>
+                <div class="seg-tabs">
+                  <button type="button" id="sub-Packed" class="active" onclick="setDepartFilter('Packed')">Packed (0)</button>
+                  <button type="button" id="sub-Departed" onclick="setDepartFilter('Departed')">Departed (0)</button>
+                  <button type="button" id="sub-All" onclick="setDepartFilter('All')">All (0)</button>
+                </div>
               </div>
             </div>
 
@@ -2799,6 +2813,257 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    const INVOICE_CATEGORIES = ["Apparel","Luggage","Home Kitchen","Books","Sports","Shoes","Mobile Accessories","Toys","Headphone / Earphone","Memory Cards","Speakers","Mobiles Smart Phone","Mobiles Non-Smart Phone","Laptop","Helmet","Electronics","Watches","Chairs","Gym Equipment","Other"];
+    const INVOICE_HEADERS = ['Box Barcode', 'FC'].concat(INVOICE_CATEGORIES, ['Total']);
+
+    function xmlEscape(val) {
+      return String(val == null ? '' : val)
+        .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function xlsxColLetter(idx) {
+      let n = idx + 1;
+      let out = '';
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        out = String.fromCharCode(65 + rem) + out;
+        n = Math.floor((n - 1) / 26);
+      }
+      return out;
+    }
+
+    const XLSX_CRC_TABLE = (function () {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function xlsxCrc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) crc = XLSX_CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function xlsxCreateZip(files) {
+      const enc = new TextEncoder();
+      const locals = [];
+      const centrals = [];
+      let offset = 0;
+      for (let i = 0; i < files.length; i++) {
+        const nb = enc.encode(files[i].name);
+        const db = enc.encode(files[i].content);
+        const crc = xlsxCrc32(db);
+        const lh = new Uint8Array(30 + nb.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x5421, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, db.length, true);
+        lv.setUint32(22, db.length, true);
+        lv.setUint16(26, nb.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nb, 30);
+        locals.push(lh, db);
+
+        const ch = new Uint8Array(46 + nb.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x5421, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, db.length, true);
+        cv.setUint32(24, db.length, true);
+        cv.setUint16(28, nb.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nb, 46);
+        centrals.push(ch);
+        offset += lh.length + db.length;
+      }
+      const centralSize = centrals.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, files.length, true);
+      ev.setUint16(10, files.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+      const out = new Uint8Array(offset + centralSize + eocd.length);
+      let pos = 0;
+      locals.forEach((p) => { out.set(p, pos); pos += p.length; });
+      centrals.forEach((p) => { out.set(p, pos); pos += p.length; });
+      out.set(eocd, pos);
+      return out;
+    }
+
+    function generateInvoiceExcel() {
+      const searchEl = document.getElementById('depart-search');
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const visible = allRows.filter((r) => {
+        if (departFilter !== 'All' && r.status !== departFilter) return false;
+        if (!q) return true;
+        return (r.packId || '').toLowerCase().includes(q) || (r.toteId || '').toLowerCase().includes(q) || (r.tid || '').toLowerCase().includes(q) || (r.item || '').toLowerCase().includes(q) || (r.reason || '').toLowerCase().includes(q) || (r.manifestNo || '').toLowerCase().includes(q);
+      });
+      const source = (departFilter === 'Packed' && selectedDepartIds.size > 0)
+        ? allRows.filter((r) => r.status === 'Packed' && selectedDepartIds.has(r.recordId))
+        : visible.filter((r) => Boolean(String(r.packId || '').trim()));
+
+      const catIdxMap = {};
+      INVOICE_CATEGORIES.forEach((c, idx) => { catIdxMap[c.trim().toLowerCase()] = idx; });
+      const otherIdx = INVOICE_CATEGORIES.indexOf('Other');
+      const grouped = new Map();
+
+      source.forEach((r) => {
+        const box = String(r.packId || '').trim();
+        if (!box) return;
+        const fc = String(r.fc || 'JPX2').trim().toUpperCase() || 'JPX2';
+        const key = box.toUpperCase() + '__' + fc;
+        if (!grouped.has(key)) {
+          grouped.set(key, {
+            boxBarcode: box,
+            fc: fc,
+            quantities: INVOICE_CATEGORIES.map(() => 0),
+            total: 0
+          });
+        }
+        const row = grouped.get(key);
+        const rawQty = Number(r.qty);
+        const qty = Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 0;
+        const cKey = String(r.category || '').trim().toLowerCase();
+        const targetIdx = Object.prototype.hasOwnProperty.call(catIdxMap, cKey) ? catIdxMap[cKey] : (otherIdx >= 0 ? otherIdx : 0);
+        row.quantities[targetIdx] += qty;
+        row.total += qty;
+      });
+
+      const rows = Array.from(grouped.values()).sort((a, b) => a.boxBarcode.localeCompare(b.boxBarcode));
+      if (!rows.length) {
+        showToast('No packed boxes available to generate invoice Excel.', true);
+        return;
+      }
+
+      const lastCol = xlsxColLetter(INVOICE_HEADERS.length - 1);
+      const firstCatCol = xlsxColLetter(2);
+      const lastCatCol = xlsxColLetter(INVOICE_HEADERS.length - 2);
+      const lastRow = rows.length + 1;
+
+      const colsXml = INVOICE_HEADERS.map((h, idx) => {
+        let maxLen = h.length;
+        rows.forEach((r) => {
+          if (idx === 0) maxLen = Math.max(maxLen, r.boxBarcode.length);
+          else if (idx === 1) maxLen = Math.max(maxLen, r.fc.length);
+          else if (idx === INVOICE_HEADERS.length - 1) maxLen = Math.max(maxLen, String(r.total).length);
+          else maxLen = Math.max(maxLen, String(r.quantities[idx - 2] || 0).length);
+        });
+        const width = Math.min(36, Math.max(idx === 0 ? 18 : 10, maxLen + 4));
+        return '<col min="' + (idx + 1) + '" max="' + (idx + 1) + '" width="' + width + '" customWidth="1"/>';
+      }).join('');
+
+      const headerXml = INVOICE_HEADERS.map((h, idx) =>
+        '<c r="' + xlsxColLetter(idx) + '1" s="1" t="inlineStr"><is><t xml:space="preserve">' + xmlEscape(h) + '</t></is></c>'
+      ).join('');
+
+      const dataXml = rows.map((row, rIdx) => {
+        const er = rIdx + 2;
+        const boxCell = '<c r="A' + er + '" s="2" t="inlineStr"><is><t xml:space="preserve">' + xmlEscape(row.boxBarcode) + '</t></is></c>';
+        const fcCell = '<c r="B' + er + '" s="2" t="inlineStr"><is><t xml:space="preserve">' + xmlEscape(row.fc) + '</t></is></c>';
+        const catCells = row.quantities.map((qty, cIdx) =>
+          '<c r="' + xlsxColLetter(cIdx + 2) + er + '" s="3"><v>' + qty + '</v></c>'
+        ).join('');
+        const totCell = '<c r="' + lastCol + er + '" s="4"><f>SUM(' + firstCatCol + er + ':' + lastCatCol + er + ')</f><v>' + row.total + '</v></c>';
+        return '<row r="' + er + '" ht="20" customHeight="1">' + boxCell + fcCell + catCells + totCell + '</row>';
+      }).join('');
+
+      const sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<dimension ref="A1:' + lastCol + lastRow + '"/>' +
+        '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        '<sheetFormatPr defaultRowHeight="18"/><cols>' + colsXml + '</cols>' +
+        '<sheetData><row r="1" ht="24" customHeight="1">' + headerXml + '</row>' + dataXml + '</sheetData></worksheet>';
+
+      const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+
+      const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+
+      const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheets><sheet name="Ganrate Excel" sheetId="1" r:id="rId1"/></sheets></workbook>';
+
+      const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+
+      const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="2"><font><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFC000"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+        '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom><diagonal/></border></borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="5">' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+        '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>' +
+        '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+
+      const bytes = xlsxCreateZip([
+        { name: '[Content_Types].xml', content: contentTypes },
+        { name: '_rels/.rels', content: rootRels },
+        { name: 'xl/workbook.xml', content: workbook },
+        { name: 'xl/_rels/workbook.xml.rels', content: wbRels },
+        { name: 'xl/styles.xml', content: styles },
+        { name: 'xl/worksheets/sheet1.xml', content: sheetXml }
+      ]);
+
+      const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const fileName = 'JPX2_Invoice_Excel_' + dateTag + '.xlsx';
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      const totalUnits = rows.reduce((s, r) => s + r.total, 0);
+      showToast('Generated ' + fileName + ' (' + rows.length + ' box' + (rows.length === 1 ? '' : 'es') + ', ' + totalUnits + ' total units).');
     }
 
     // Init
